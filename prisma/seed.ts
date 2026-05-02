@@ -26,7 +26,7 @@ const courses = async () => {
       slug: 'wdc-starter',
       description:
         'A beginner-friendly course that takes students from programming fundamentals to building complete web applications. Over 12 weeks, students progress from basic Python programming concepts to creating interactive web applications using HTML, CSS, JavaScript, and Bootstrap — no prior experience required.',
-      outline: `<h3>Course Outline</h3><ul><li>Chapter 1: Programming Foundation with Python</li>
+      outline: `<ul><li>Chapter 1: Programming Foundation with Python</li>
 <li>Chapter 2: Web Basics with HTML, CSS & Bootstrap</li>
 <li>Chapter 3: JavaScript ES6+ & jQuery</li>
 <li>Chapter 4: Final Project</li></ul>`,
@@ -38,7 +38,7 @@ const courses = async () => {
       slug: 'wdc-pro',
       description:
         'A comprehensive course for students with basic HTML, CSS, and JavaScript knowledge who want to master modern full-stack web development. Over 12 weeks, students build and deploy full-stack applications using PHP, Laravel, React.js, and Tailwind CSS, following industry-standard practices.',
-      outline: `<h3>Course Outline</h3><ul><li>Chapter 1: Foundations & Setup</li>
+      outline: `<ul><li>Chapter 1: Foundations & Setup</li>
 <li>Chapter 2: Databases, Git & Workflow</li>
 <li>Chapter 3: Modern PHP & Framework Foundations</li>
 <li>Chapter 4: Frontend Foundations</li>
@@ -52,7 +52,7 @@ const courses = async () => {
       slug: 'wdc-next',
       description:
         'An intensive 12-week program for experienced programmers ready to master the modern full-stack web development stack. Students build scalable Node.js APIs, work with PostgreSQL and MongoDB, create dynamic React interfaces, and ship full-stack Next.js applications — culminating in a real-world capstone project.',
-      outline: `<h3>Course Outline</h3><ul><li>Chapter 1: Foundations</li>
+      outline: `<ul><li>Chapter 1: Foundations</li>
 <li>Chapter 2: Node.js Fundamentals</li>
 <li>Chapter 3: SQL with PostgreSQL</li>
 <li>Chapter 4: NoSQL with MongoDB</li>
