@@ -1,36 +1,117 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Devgency School
+
+A modern learning management platform built with Next.js for managing courses, classes, and student admissions.
+
+## Tech Stack
+
+- **Framework:** [Next.js 16](https://nextjs.org) with Turbopack
+- **UI:** React 19, Tailwind CSS 4
+- **Database:** PostgreSQL with [Prisma ORM](https://prisma.io)
+- **Auth:** [NextAuth v5](https://authjs.dev) with Google OAuth
+- **Runtime:** [Bun](https://bun.sh)
+
+## Features
+
+- **Course Management** – Create and manage courses with descriptions, outlines, and GitHub repo links
+- **Class Scheduling** – Organize classes with start/end dates, times, and pricing
+- **Student Admissions** – Track student enrollments in specific classes
+- **User Roles** – Admin and Student role-based access
+- **Course Content** – Markdown-rendered course materials with syntax highlighting
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
+- [Bun](https://bun.sh) installed
+- PostgreSQL database
+- Google OAuth credentials
+- GitHub token (for course downloader)
+
+### Setup
+
+1. Clone the repository and install dependencies:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
+```
+
+2. Copy environment variables and configure:
+```bash
+cp env.example .env
+```
+
+3. Set up the database:
+```bash
+# Run migrations
+bunx prisma migrate dev
+
+# Seed initial data (optional)
+bun run seed
+```
+
+4. Set up courses
+```bash
+bun run courses
+```
+
+5. Start the development server:
+```bash
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to see the application.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable             | Description                            |
+|----------------------|----------------------------------------|
+| `DATABASE_URL`       | PostgreSQL connection string           |
+| `AUTH_SECRET`        | NextAuth secret key                    |
+| `AUTH_GOOGLE_ID`     | Google OAuth client ID                 |
+| `AUTH_GOOGLE_SECRET` | Google OAuth client secret             |
+| `GITHUB_TOKEN`       | GitHub personal access token           |
+| `REPO_OWNER`         | GitHub repository owner                |
+| `GIT_BRANCH`         | Default Git branch (default: `master`) |
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Command           | Description                              |
+|-------------------|------------------------------------------|
+| `bun dev`         | Start development server with Turbopack  |
+| `bun run build`   | Build for production                     |
+| `bun run seed`    | Seed database with initial data          |
+| `bun run courses` | Download/sync course content from GitHub |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/              # Next.js App Router pages
+  (main)/         # Main layout group
+  api/            # API routes (auth, hello)
+  login/          # Login page
+components/       # React components
+lib/              # Utilities (auth, prisma)
+prisma/           # Database schema & migrations
+scripts/          # Course downloader utility
+public/           # Static assets
+```
 
-## Deploy on Vercel
+## Database Schema
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **User** – Students and admins with profile fields
+- **Course** – Course catalog with metadata and GitHub repo links
+- **Class** – Scheduled course instances with dates/times
+- **Admission** – Student enrollments linking users to classes
+- **Account/Session** – NextAuth authentication tables
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+
+Deploy on [Vercel](https://vercel.com/new) or any platform supporting Next.js:
+
+1. Set environment variables in your hosting platform
+2. Run database migrations: `bunx prisma migrate deploy`
+3. Build: `bun run build`
+4. Start: `bun start`
+
+---
+
+Built with [create-next-app](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
