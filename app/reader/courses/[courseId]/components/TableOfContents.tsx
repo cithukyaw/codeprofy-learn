@@ -1,0 +1,172 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+
+interface TOCItem {
+  id: string;
+  text: string;
+  level: number;
+}
+
+interface TableOfContentsProps {
+  content: string;
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+export default function TableOfContents({ content, isOpen, onToggle }: TableOfContentsProps) {
+  const [tocItems, setTocItems] = useState<TOCItem[]>([]);
+  const [activeId, setActiveId] = useState<string>('');
+
+  // Extract headers from markdown content
+  useEffect(() => {
+    const headerRegex = /^(#{1,6})\s+(.+)$/gm;
+    const items: TOCItem[] = [];
+    let match;
+
+    while ((match = headerRegex.exec(content)) !== null) {
+      const level = match[1].length;
+      const text = match[2].trim();
+
+      // Remove markdown formatting from text
+      const cleanText = text
+        .replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold
+        .replace(/\*(.*?)\*/g, '$1')     // Remove italic
+        .replace(/`(.*?)`/g, '$1')       // Remove inline code
+        .replace(/\[(.*?)\]\(.*?\)/g, '$1'); // Remove links
+
+      const id = cleanText
+        .toLowerCase()
+        .replace(/[^\w\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-+|-+$/g, '') // Remove leading/trailing dashes
+        .trim();
+
+      if (id && cleanText) {
+        items.push({ id, text: cleanText, level });
+      }
+    }
+
+    setTocItems(items);
+  }, [content]);
+
+  // Handle scroll to section
+  const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setActiveId(id);
+
+      // Close TOC on mobile after clicking
+      if (window.innerWidth < 768) {
+        onToggle();
+      }
+    }
+  };
+
+  // Track active section on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      const headings = tocItems.map(item => document.getElementById(item.id)).filter(Boolean);
+
+      for (let i = headings.length - 1; i >= 0; i--) {
+        const heading = headings[i];
+        if (heading && heading.getBoundingClientRect().top <= 100) {
+          setActiveId(heading.id);
+          break;
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [tocItems]);
+
+  if (tocItems.length === 0) {
+    return null;
+  }
+
+  return (
+    <>
+      {/* Toggle Button */}
+      <button
+        onClick={onToggle}
+        className="fixed top-4 right-4 z-50 p-2 bg-[var(--background)] border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        title={isOpen ? 'Close Table of Contents' : 'Open Table of Contents'}
+      >
+        <svg
+          className="w-5 h-5 text-gray-600 dark:text-gray-400"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M4 6h16M4 12h8m-8 6h16"
+          />
+        </svg>
+      </button>
+
+      {/* Sidebar */}
+      <div className={`
+        fixed top-0 right-0 h-full w-80 bg-[var(--background)] border-l border-gray-200 dark:border-gray-700 shadow-lg z-40
+        transform transition-transform duration-300 ease-in-out
+        ${isOpen ? 'translate-x-0' : 'translate-x-full'}
+        md:w-80 w-72
+      `}>
+        {/* Header */}
+        <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold text-[var(--foreground)]">Table of Contents</h3>
+            <button
+              onClick={onToggle}
+              className="p-1 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* TOC Items */}
+        <nav className="p-4 overflow-y-auto h-full pb-20">
+          <ul className="space-y-1">
+            {tocItems.map((item, index) => (
+              <li key={index}>
+                <button
+                  onClick={() => scrollToSection(item.id)}
+                  className={`
+                    w-full text-left px-2 py-1.5 text-sm rounded-md transition-colors
+                    ${activeId === item.id
+                      ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-l-2 border-blue-500'
+                      : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
+                    }
+                  `}
+                  style={{
+                    paddingLeft: `${(item.level - 1) * 12 + 8}px`,
+                    fontSize: item.level === 1 ? '0.875rem' : '0.8125rem',
+                    fontWeight: item.level === 1 ? '500' : '400'
+                  }}
+                >
+                  {item.text}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      {/* Overlay for mobile */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black opacity-50 z-30"
+          onClick={onToggle}
+        />
+      )}
+    </>
+  );
+}
