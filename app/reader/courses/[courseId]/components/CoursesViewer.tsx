@@ -1,7 +1,10 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import MarkdownPreview from '@uiw/react-markdown-preview';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import rehypeHighlight from 'rehype-highlight';
+import rehypeSlug from 'rehype-slug';
 import TableOfContents from './TableOfContents';
 
 interface MarkdownFile {
@@ -315,48 +318,13 @@ export default function CoursesViewer({ files, courseId }: CoursesViewerProps) {
             </div>
 
             {/* Markdown Content */}
-            <div className="p-6 px-10">
-              <MarkdownPreview
-                source={selectedFile.content}
-                style={{
-                  backgroundColor: 'transparent',
-                  fontFamily: 'inherit',
-                  color: 'var(--foreground)',
-                }}
-                wrapperElement={{
-                  'data-color-mode': isDarkMode ? 'dark' : 'light'
-                }}
-                rehypeRewrite={(node, _index, _parent) => {
-                  // Add IDs to headers for TOC navigation
-                  if (node.type === 'element' && ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(node.tagName)) {
-                    const text = node.children
-                      ?.map((child: any) => child.type === 'text' ? child.value : '')
-                      .join('')
-                      .trim();
-
-                    if (text) {
-                      // Clean text similar to TOC component
-                      const cleanText = text
-                        .replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold
-                        .replace(/\*(.*?)\*/g, '$1')     // Remove italic
-                        .replace(/`(.*?)`/g, '$1')       // Remove inline code
-                        .replace(/\[(.*?)\]\(.*?\)/g, '$1'); // Remove links
-
-                      const id = cleanText
-                        .toLowerCase()
-                        .replace(/[^\w\s-]/g, '')
-                        .replace(/\s+/g, '-')
-                        .replace(/-+/g, '-')
-                        .replace(/^-+|-+$/g, '') // Remove leading/trailing dashes
-                        .trim();
-
-                      if (id) {
-                        node.properties = { ...node.properties, id };
-                      }
-                    }
-                  }
-                }}
-              />
+            <div className={`p-6 px-10 prose max-w-none ${isDarkMode ? 'prose-invert' : ''}`}>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                rehypePlugins={[rehypeSlug, rehypeHighlight]}
+              >
+                {selectedFile.content}
+              </ReactMarkdown>
             </div>
 
             {/* Table of Contents */}
