@@ -43,7 +43,7 @@ async function generateClasses() {
           weekdays: "Thu, Fri",
           timeStart: "18:30",
           timeEnd: "20:30",
-          price: BigInt(2_500_000),
+          price: BigInt(250_000),
         },
       ],
       2: [
@@ -57,7 +57,7 @@ async function generateClasses() {
           weekdays: "Sat, Sun",
           timeStart: "09:00",
           timeEnd: "11:00",
-          price: BigInt(3_500_000),
+          price: BigInt(3500_00),
         },
         {
           courseId: 3,
@@ -69,7 +69,7 @@ async function generateClasses() {
           weekdays: "Mon, Wed, Fri",
           timeStart: "18:00",
           timeEnd: "20:00",
-          price: BigInt(4_000_000),
+          price: BigInt(4000_00),
         },
       ],
     };
