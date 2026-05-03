@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "seed": "prisma db seed",
-    "courses": "bun scripts/course-downloader.ts"
+    "courses": "bun scripts/course-downloader.ts",
+    "classes": "bun scripts/class-generator.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.2",
