@@ -9,11 +9,18 @@ export const metadata: Metadata = {
   description: "Sign in to Devgency School to access courses and learning materials.",
 };
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ callbackUrl?: string }>;
+}) {
   const session = await auth();
+  const { callbackUrl } = await searchParams;
+  const redirectTarget =
+    callbackUrl && callbackUrl.startsWith("/") ? callbackUrl : "/";
 
   if (session) {
-    redirect("/");
+    redirect(redirectTarget);
   }
 
   return (
@@ -51,7 +58,7 @@ export default async function LoginPage() {
         <form
           action={async () => {
             "use server";
-            await signIn("google", { redirectTo: "/" });
+            await signIn("google", { redirectTo: redirectTarget });
           }}
         >
           <button type="submit" className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border-none bg-slate-50 px-5 py-[0.8rem] text-[0.95rem] font-semibold text-slate-800 shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-all duration-200 hover:-translate-y-px hover:bg-white hover:shadow-[0_4px_14px_rgba(0,0,0,0.15)] active:translate-y-0 active:shadow-[0_1px_3px_rgba(0,0,0,0.12)]" id="google-signin-btn">

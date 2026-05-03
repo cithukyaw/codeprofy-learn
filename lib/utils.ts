@@ -40,3 +40,12 @@ export const formatDate = (dt: Date | string) => {
 export const formatPrice = (price: bigint) => {
   return `${price.toLocaleString()} MMK`
 }
+
+export const isUniqueViolation = (e: unknown): boolean => {
+  return (
+    typeof e === "object" &&
+    e !== null &&
+    "code" in e &&
+    (e as { code: string }).code === "P2002"
+  );
+}

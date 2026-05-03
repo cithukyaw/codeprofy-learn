@@ -1,30 +1,33 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import NextAuth from "next-auth";
+import authConfig from "@/lib/auth.config";
 
-export default auth((req: any) => {
+const { auth } = NextAuth(authConfig);
+
+export default auth((req) => {
   const { pathname } = req.nextUrl;
 
   // Allow public routes: login page, auth API, static assets
   if (
     pathname === "/" ||
-    pathname.startsWith("/") ||
     pathname.startsWith("/login") ||
+    pathname.startsWith("/courses") ||
     pathname.startsWith("/api/auth") ||
     pathname.startsWith("/_next") ||
     pathname === "/favicon.ico" ||
     pathname === "/logo.png"
   ) {
-    return NextResponse.next({});
+    return NextResponse.next();
   }
 
   // Redirect unauthenticated users to login
   if (!req.auth) {
     const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("callbackUrl", pathname);
-    return NextResponse.redirect(loginUrl.toString());
+    return NextResponse.redirect(loginUrl);
   }
 
-  return NextResponse.next({});
+  return NextResponse.next();
 });
 
 export const config = {
@@ -38,4 +41,3 @@ export const config = {
     "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
   ],
 };
-

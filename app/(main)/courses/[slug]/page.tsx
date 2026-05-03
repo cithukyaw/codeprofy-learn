@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import {notFound} from "next/navigation";
 import prisma from "@/lib/prisma";
-import { auth } from "@/lib/auth";
+import {auth} from "@/lib/auth";
 import EnrollButton from "./components/EnrollButton";
 import {formatClassTime, formatDate, formatPrice} from "@/lib/utils";
 import CalendarIcon from "@/app/components/icons/CalendarIcon";
@@ -129,7 +129,9 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
         <div className="flex flex-col sm:flex-row gap-4">
           <EnrollButton
             courseId={course.id}
-            isLoggedIn={isLoggedIn}
+            classId={
+              course.classes.length === 1 ? course.classes[0].id : undefined
+            }
             availableClasses={course.classes.length}
           />
           <Link
@@ -208,7 +210,7 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
                   <div className="my-6 h-px bg-white/10" />
                   <EnrollButton
                     courseId={course.id}
-                    isLoggedIn={isLoggedIn}
+                    classId={course.classes[0].id}
                     availableClasses={course.classes.length}
                     variant="full"
                   />
@@ -220,7 +222,7 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
 
         {/* Available Classes Section */}
         {course.classes.length > 0 && (
-          <div className="mt-16">
+          <div className="mt-16 scroll-mt-24" id="available-classes">
             <h2 className="text-2xl font-bold text-white mb-6">Available Classes</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {course.classes.map((classItem) => (
@@ -266,8 +268,8 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
 
                   <EnrollButton
                     classId={classItem.id}
-                    isLoggedIn={isLoggedIn}
                     availableClasses={1}
+                    caption="Enroll For This Class"
                     variant="full"
                   />
                 </div>

@@ -6,39 +6,36 @@ import PlusIcon from "@/app/components/icons/PlusIcon";
 interface EnrollButtonProps {
   courseId?: number;
   classId?: number;
-  isLoggedIn: boolean;
   availableClasses: number;
+  caption?: string;
   variant?: "default" | "full";
 }
 
 export default function EnrollButton({
   courseId,
   classId,
-  isLoggedIn,
   availableClasses,
+  caption = "Enroll Now",
   variant = "default",
 }: EnrollButtonProps) {
   const router = useRouter();
 
   const handleEnroll = () => {
-    if (!isLoggedIn) {
-      router.push("/login");
+    if (classId) {
+      router.push(`/admissions/classes/${classId}`);
       return;
     }
 
-    // TODO: Implement enrollment logic
-    // This would typically open a modal or redirect to an enrollment page
-    if (classId) {
-      console.log("Enrolling in class:", classId);
-    } else {
-      console.log("Enrolling in course:", courseId);
+    if (courseId) {
+      const element = document.getElementById("available-classes");
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth" });
+      }
     }
   };
 
   const isDisabled = availableClasses === 0;
-  const buttonText = classId
-    ? "Enroll For This Class"
-    : (isDisabled ? "No Classes Available" : "Enroll Now");
+  const buttonText = classId ? caption : (isDisabled ? "No Classes Available" : caption);
 
   if (variant === "full") {
     return (
