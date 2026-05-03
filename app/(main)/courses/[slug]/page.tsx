@@ -73,9 +73,6 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
     notFound();
   }
 
-  const session = await auth();
-  const isLoggedIn = !!session?.user;
-
   return (
     <>
       {/* ── Hero Section ── */}
@@ -146,25 +143,7 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
 
       {/* ── Course Information ── */}
       <section className="mx-auto max-w-6xl px-6 pb-24">
-        <h2 className="text-2xl font-bold text-white mb-6">Course Outline</h2>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Content */}
-          <div className="lg:col-span-2">
-            {/* Course Outline */}
-            {course.outline && (
-              <div className="mb-10">
-                <div className="rounded-2xl border border-white/10 bg-slate-800/40 p-8">
-                  <div className="prose prose-invert max-w-none">
-                    <div
-                      dangerouslySetInnerHTML={{ __html: course.outline }}
-                      className="text-slate-300 leading-relaxed"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Sidebar */}
           <div className="lg:col-span-1">
             {/* Course Info Card */}
@@ -218,65 +197,83 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
               )}
             </div>
           </div>
-        </div>
 
-        {/* Available Classes Section */}
-        {course.classes.length > 0 && (
-          <div className="mt-16 scroll-mt-24" id="available-classes">
-            <h2 className="text-2xl font-bold text-white mb-6">Available Classes</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {course.classes.map((classItem) => (
-                <div
-                  key={classItem.id}
-                  className="rounded-2xl border border-white/10 bg-slate-800/40 p-6 hover:border-teal-500/40 transition-all duration-150"
-                >
-                  <h3 className="text-lg font-semibold text-white mb-4">{classItem.name}</h3>
-
-                  <div className="space-y-3 mb-6">
-                    {classItem.startDate && displayClassDate(classItem.startDate)}
-                    {classItem.endDate && displayClassDate(classItem.endDate)}
-
-                    {classItem.timeStart && (
-                      <div className="flex items-start gap-3">
-                        <ClockIcon />
-                        <div>
-                          <p className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
-                            Class Time
-                          </p>
-                          <p className="text-slate-300">
-                            {formatClassTime(classItem.timeStart)}
-                            {classItem.timeEnd ? ` – ${formatClassTime(classItem.timeEnd)}` : ""}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    {classItem.price && (
-                      <div className="flex items-start gap-3">
-                        <DollarIcon />
-                        <div>
-                          <p className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
-                            Price
-                          </p>
-                          <p className="text-slate-300 font-medium">
-                            {formatPrice(classItem.price)}
-                          </p>
-                        </div>
-                      </div>
-                    )}
+          {/* Main Content */}
+          <div className="lg:col-span-3">
+            {/* Course Outline */}
+            {course.outline && (
+              <div className="mb-10">
+                <h2 className="text-2xl font-bold text-white mb-6">Course Outline</h2>
+                <div className="rounded-2xl border border-white/10 bg-slate-800/40 p-8">
+                  <div className="prose prose-invert max-w-none">
+                    <div
+                      dangerouslySetInnerHTML={{ __html: course.outline }}
+                      className="text-slate-300 leading-relaxed"
+                    />
                   </div>
-
-                  <EnrollButton
-                    classId={classItem.id}
-                    availableClasses={1}
-                    caption="Enroll For This Class"
-                    variant="full"
-                  />
                 </div>
-              ))}
-            </div>
+              </div>
+            )}
+
+            {/* Available Classes Section */}
+            {course.classes.length > 0 && (
+              <div className="scroll-mt-24" id="available-classes">
+                <h2 className="text-2xl font-bold text-white mb-6">Available Classes</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {course.classes.map((classItem) => (
+                    <div
+                      key={classItem.id}
+                      className="rounded-2xl border border-white/10 bg-slate-800/40 p-6 hover:border-teal-500/40 transition-all duration-150"
+                    >
+                      <h3 className="text-lg font-semibold text-white mb-4">{classItem.name}</h3>
+
+                      <div className="space-y-3 mb-6">
+                        {classItem.startDate && displayClassDate(classItem.startDate)}
+                        {classItem.endDate && displayClassDate(classItem.endDate)}
+
+                        {classItem.timeStart && (
+                          <div className="flex items-start gap-3">
+                            <ClockIcon />
+                            <div>
+                              <p className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
+                                Class Time
+                              </p>
+                              <p className="text-slate-300">
+                                {formatClassTime(classItem.timeStart)}
+                                {classItem.timeEnd ? ` – ${formatClassTime(classItem.timeEnd)}` : ""}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+
+                        {classItem.price && (
+                          <div className="flex items-start gap-3">
+                            <DollarIcon />
+                            <div>
+                              <p className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
+                                Price
+                              </p>
+                              <p className="text-slate-300 font-medium">
+                                {formatPrice(classItem.price)}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <EnrollButton
+                        classId={classItem.id}
+                        availableClasses={1}
+                        caption="Enroll For This Class"
+                        variant="full"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </section>
     </>
   );
