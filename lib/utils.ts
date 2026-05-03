@@ -29,6 +29,14 @@ export const formatClassTime = (value: Date | string): string => {
     });
 }
 
+export const formatDate = (dt: Date | string) => {
+  return new Date(dt).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  })
+}
+
 export const formatPrice = (price: bigint) => {
   return `${price.toLocaleString()} MMK`
 }

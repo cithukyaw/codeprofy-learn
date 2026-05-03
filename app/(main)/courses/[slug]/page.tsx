@@ -3,7 +3,11 @@ import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import EnrollButton from "./components/EnrollButton";
-import {formatClassTime, formatPrice} from "@/lib/utils";
+import {formatClassTime, formatDate, formatPrice} from "@/lib/utils";
+import CalendarIcon from "@/app/components/icons/CalendarIcon";
+import ClockIcon from "@/app/components/icons/ClockIcon";
+import DollarIcon from "@/app/components/icons/DollarIcon";
+import LeftArrowIcon from "@/app/components/icons/LeftArrowIcon";
 
 async function getCourseBySlug(slug: string) {
   return prisma.course.findFirst({
@@ -19,6 +23,22 @@ async function getCourseBySlug(slug: string) {
       },
     },
   });
+}
+
+function displayClassDate(date: Date | string) {
+  return (
+    <div className="flex items-start gap-3">
+      <CalendarIcon />
+      <div>
+        <p className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
+          Start Date
+        </p>
+        <p className="text-slate-300">
+          {formatDate(date)}
+        </p>
+      </div>
+    </div>
+  )
 }
 
 export default async function CourseDetailPage({ params, }: { params: Promise<{ slug: string }> }) {
@@ -61,38 +81,14 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8 mb-8">
             {course.duration && (
               <div className="flex items-center gap-2">
-                <svg
-                  className="w-5 h-5 text-teal-400"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"
-                  />
-                </svg>
+                <ClockIcon />
                 <span className="text-slate-300 font-medium">{course.duration}</span>
               </div>
             )}
 
             {course.price && (
               <div className="flex items-center gap-2">
-                <svg
-                  className="w-5 h-5 text-teal-400"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
+                <DollarIcon />
                 <span className="text-slate-300 font-medium">{formatPrice(course.price)}</span>
               </div>
             )}
@@ -116,15 +112,7 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
             href="/#courses"
             className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 px-6 py-3 text-sm font-medium text-slate-300 transition-all duration-150 hover:border-white/20 hover:bg-white/5"
           >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+            <LeftArrowIcon />
             Back to Courses
           </Link>
         </div>
@@ -216,81 +204,12 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
                   <h3 className="text-lg font-semibold text-white mb-4">{classItem.name}</h3>
 
                   <div className="space-y-3 mb-6">
-                    {classItem.startDate && (
-                      <div className="flex items-start gap-3">
-                        <svg
-                          className="w-5 h-5 text-teal-400 mt-0.5 shrink-0"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2}
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                          />
-                        </svg>
-                        <div>
-                          <p className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
-                            Start Date
-                          </p>
-                          <p className="text-slate-300">
-                            {new Date(classItem.startDate).toLocaleDateString("en-US", {
-                              year: "numeric",
-                              month: "long",
-                              day: "numeric",
-                            })}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    {classItem.endDate && (
-                      <div className="flex items-start gap-3">
-                        <svg
-                          className="w-5 h-5 text-teal-400 mt-0.5 shrink-0"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2}
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                          />
-                        </svg>
-                        <div>
-                          <p className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
-                            End Date
-                          </p>
-                          <p className="text-slate-300">
-                            {new Date(classItem.endDate).toLocaleDateString("en-US", {
-                              year: "numeric",
-                              month: "long",
-                              day: "numeric",
-                            })}
-                          </p>
-                        </div>
-                      </div>
-                    )}
+                    {classItem.startDate && displayClassDate(classItem.startDate)}
+                    {classItem.endDate && displayClassDate(classItem.endDate)}
 
                     {classItem.timeStart && (
                       <div className="flex items-start gap-3">
-                        <svg
-                          className="w-5 h-5 text-teal-400 mt-0.5 shrink-0"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2}
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M12 8v4l3 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"
-                          />
-                        </svg>
+                        <ClockIcon />
                         <div>
                           <p className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
                             Class Time
@@ -305,19 +224,7 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
 
                     {classItem.price && (
                       <div className="flex items-start gap-3">
-                        <svg
-                          className="w-5 h-5 text-teal-400 mt-0.5 shrink-0"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2}
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                          />
-                        </svg>
+                        <DollarIcon />
                         <div>
                           <p className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
                             Price

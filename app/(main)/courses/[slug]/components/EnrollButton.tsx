@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import PlusIcon from "@/app/components/icons/PlusIcon";
 
 interface EnrollButtonProps {
   courseId: number;
@@ -56,19 +57,7 @@ export default function EnrollButton({
           : "bg-teal-500 text-slate-900 shadow-md shadow-teal-500/20 hover:bg-teal-400 hover:-translate-y-px"
       }`}
     >
-      <svg
-        className="w-4 h-4"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        strokeWidth={2}
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M12 4v16m8-8H4"
-        />
-      </svg>
+      <PlusIcon />
       {isDisabled ? "No Classes Available" : "Enroll Now"}
     </button>
   );

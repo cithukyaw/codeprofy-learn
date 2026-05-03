@@ -1,6 +1,8 @@
 import Link from "next/link";
 import prisma from "@/lib/prisma";
 import HeroButton from "@/app/components/HeroButton";
+import ClockIcon from "@/app/components/icons/ClockIcon";
+import RightArrowIcon from "@/app/components/icons/RightArrowIcon";
 
 async function getCourses() {
   return prisma.course.findMany({
@@ -75,20 +77,8 @@ export default async function Home() {
                 {/* Footer */}
                 <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between gap-4">
                   {course.duration ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                      <svg
-                        className="w-3.5 h-3.5 shrink-0 text-teal-500"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"
-                        />
-                      </svg>
+                    <span className="inline-flex items-center gap-1.5 text-slate-500">
+                      <ClockIcon />
                       {course.duration}
                     </span>
                   ) : (
@@ -99,15 +89,7 @@ export default async function Home() {
                     className="inline-flex items-center gap-1.5 rounded-lg bg-teal-500/15 px-4 py-1.5 text-sm font-medium text-teal-400 ring-1 ring-teal-500/30 transition-all duration-150 hover:bg-teal-500 hover:text-slate-900 hover:ring-teal-500 shrink-0"
                   >
                     View Details
-                    <svg
-                      className="w-3.5 h-3.5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
+                    <RightArrowIcon />
                   </Link>
                 </div>
               </div>
