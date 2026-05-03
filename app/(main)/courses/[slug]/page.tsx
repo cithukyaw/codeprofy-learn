@@ -8,6 +8,30 @@ import CalendarIcon from "@/app/components/icons/CalendarIcon";
 import ClockIcon from "@/app/components/icons/ClockIcon";
 import DollarIcon from "@/app/components/icons/DollarIcon";
 import LeftArrowIcon from "@/app/components/icons/LeftArrowIcon";
+import {Metadata} from "next";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const course = await prisma.course.findFirst({
+    where: {
+      slug,
+      active: true,
+      deletedAt: null,
+    },
+  });
+
+  if (!course) {
+    return {
+      title: "Course Not Found - Devgency School",
+      description: "The requested course could not be found.",
+    };
+  }
+
+  return {
+    title: `${course.title} - Devgency School`,
+    description: course.description || `Learn ${course.title} at Devgency School.`,
+  };
+}
 
 async function getCourseBySlug(slug: string) {
   return prisma.course.findFirst({

@@ -3,6 +3,12 @@ import prisma from "@/lib/prisma";
 import HeroButton from "@/app/components/HeroButton";
 import ClockIcon from "@/app/components/icons/ClockIcon";
 import RightArrowIcon from "@/app/components/icons/RightArrowIcon";
+import {Metadata} from "next";
+
+export const metadata: Metadata = {
+  title: "Devgency School - Learn. Build. Grow.",
+  description: "Explore curated courses designed to take you from fundamentals to production-ready skills in modern web development.",
+};
 
 async function getCourses() {
   return prisma.course.findMany({

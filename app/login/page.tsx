@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Sign In — Devgency School",
+  title: "Sign In - Devgency School",
   description: "Sign in to Devgency School to access courses and learning materials.",
 };
 
