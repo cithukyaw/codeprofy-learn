@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import EnrollButton from "./components/EnrollButton";
-import {formatClassTime} from "@/lib/utils";
+import {formatClassTime, formatPrice} from "@/lib/utils";
 
 async function getCourseBySlug(slug: string) {
   return prisma.course.findFirst({
@@ -93,9 +93,7 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
                     d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-                <span className="text-slate-300 font-medium">
-                  {course.price.toLocaleString()} MMK
-                </span>
+                <span className="text-slate-300 font-medium">{formatPrice(course.price)}</span>
               </div>
             )}
           </div>
@@ -176,9 +174,7 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
                     <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">
                       Price
                     </p>
-                    <p className="text-2xl font-bold text-teal-400">
-                      {course.price.toLocaleString()} MMK
-                    </p>
+                    <p className="text-2xl font-bold text-teal-400">{formatPrice(course.price)}</p>
                   </div>
                 )}
 
@@ -327,7 +323,7 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
                             Price
                           </p>
                           <p className="text-slate-300 font-medium">
-                            {classItem.price.toLocaleString()} MMK
+                            {formatPrice(classItem.price)}
                           </p>
                         </div>
                       </div>

@@ -28,3 +28,7 @@ export const formatClassTime = (value: Date | string): string => {
       //timeZone: "UTC",
     });
 }
+
+export const formatPrice = (price: bigint) => {
+  return `${price.toLocaleString()} MMK`
+}
