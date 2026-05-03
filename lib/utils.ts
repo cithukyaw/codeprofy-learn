@@ -49,3 +49,7 @@ export const isUniqueViolation = (e: unknown): boolean => {
     (e as { code: string }).code === "P2002"
   );
 }
+
+export const getClassType = (type: string) => {
+  return type === "online" ? "Online Class" : "In-person Class"
+}
