@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import PlusIcon from "@/app/components/icons/PlusIcon";
 
 interface EnrollButtonProps {
-  courseId: number;
+  courseId?: number;
+  classId?: number;
   isLoggedIn: boolean;
   availableClasses: number;
   variant?: "default" | "full";
@@ -12,6 +13,7 @@ interface EnrollButtonProps {
 
 export default function EnrollButton({
   courseId,
+  classId,
   isLoggedIn,
   availableClasses,
   variant = "default",
@@ -26,10 +28,17 @@ export default function EnrollButton({
 
     // TODO: Implement enrollment logic
     // This would typically open a modal or redirect to an enrollment page
-    console.log("Enrolling in course:", courseId);
+    if (classId) {
+      console.log("Enrolling in class:", classId);
+    } else {
+      console.log("Enrolling in course:", courseId);
+    }
   };
 
   const isDisabled = availableClasses === 0;
+  const buttonText = classId
+    ? "Enroll For This Class"
+    : (isDisabled ? "No Classes Available" : "Enroll Now");
 
   if (variant === "full") {
     return (
@@ -42,7 +51,7 @@ export default function EnrollButton({
             : "bg-teal-500 text-slate-900 shadow-md shadow-teal-500/20 hover:bg-teal-400 hover:-translate-y-px"
         }`}
       >
-        {isDisabled ? "No Classes Available" : "Enroll Now"}
+        {buttonText}
       </button>
     );
   }
@@ -58,7 +67,7 @@ export default function EnrollButton({
       }`}
     >
       <PlusIcon />
-      {isDisabled ? "No Classes Available" : "Enroll Now"}
+      {buttonText}
     </button>
   );
 }

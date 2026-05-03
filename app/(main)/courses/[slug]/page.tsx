@@ -201,16 +201,19 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
                 </div>
               </div>
 
-              {/* Divider */}
-              <div className="my-6 h-px bg-white/10" />
-
               {/* Enroll Button in Sidebar */}
-              <EnrollButton
-                courseId={course.id}
-                isLoggedIn={isLoggedIn}
-                availableClasses={course.classes.length}
-                variant="full"
-              />
+              { course.classes.length === 1 && (
+                <>
+                  {/* Divider */}
+                  <div className="my-6 h-px bg-white/10" />
+                  <EnrollButton
+                    courseId={course.id}
+                    isLoggedIn={isLoggedIn}
+                    availableClasses={course.classes.length}
+                    variant="full"
+                  />
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -260,6 +263,13 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
                       </div>
                     )}
                   </div>
+
+                  <EnrollButton
+                    classId={classItem.id}
+                    isLoggedIn={isLoggedIn}
+                    availableClasses={1}
+                    variant="full"
+                  />
                 </div>
               ))}
             </div>
