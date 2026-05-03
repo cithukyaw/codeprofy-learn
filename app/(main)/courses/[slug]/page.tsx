@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import EnrollButton from "./components/EnrollButton";
+import {formatClassTime} from "@/lib/utils";
 
 async function getCourseBySlug(slug: string) {
   return prisma.course.findFirst({
@@ -299,21 +300,8 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
                             Class Time
                           </p>
                           <p className="text-slate-300">
-                            {new Date(`2000-01-01T${classItem.timeStart}`).toLocaleTimeString(
-                              "en-US",
-                              {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              }
-                            )}{" "}
-                            {classItem.timeEnd &&
-                              `- ${new Date(`2000-01-01T${classItem.timeEnd}`).toLocaleTimeString(
-                                "en-US",
-                                {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                }
-                              )}`}
+                            {formatClassTime(classItem.timeStart)}
+                            {classItem.timeEnd ? ` – ${formatClassTime(classItem.timeEnd)}` : ""}
                           </p>
                         </div>
                       </div>
@@ -339,7 +327,7 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
                             Price
                           </p>
                           <p className="text-slate-300 font-medium">
-                            ${(Number(classItem.price) / 100).toFixed(2)}
+                            {classItem.price.toLocaleString()} MMK
                           </p>
                         </div>
                       </div>

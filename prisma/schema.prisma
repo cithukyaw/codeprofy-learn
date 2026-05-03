@@ -15,6 +15,17 @@ enum Role {
   student
 }
 
+enum AdmissionStatus {
+  pending
+  approved
+  cancelled
+}
+
+enum ClassType {
+  online
+  offline
+}
+
 model Account {
   id                String    @id @default(cuid())
   userId            String    @map("user_id")
@@ -52,8 +63,6 @@ model Session {
 model User {
   id            String    @id @default(cuid())
   name          String?
-  full_name     String?   @db.VarChar(100)
-  phone         String?   @db.VarChar(100)
   role          Role      @default(student)
   email         String?   @unique
   emailVerified DateTime? @map("email_verified")
@@ -62,9 +71,8 @@ model User {
   updatedAt     DateTime? @updatedAt @map("updated_at")
   deletedAt     DateTime? @map("deleted_at")
 
-  accounts   Account[]
-  sessions   Session[]
-  admissions Admission[]
+  accounts Account[]
+  sessions Session[]
 
   @@map("users")
 }
@@ -98,17 +106,22 @@ model Course {
 }
 
 model Class {
-  id        Int       @id @default(autoincrement())
-  courseId  Int       @map("course_id")
-  name      String    @db.VarChar(255)
-  startDate DateTime? @map("start_date") @db.Date
-  endDate   DateTime? @map("end_date") @db.Date
-  timeStart DateTime? @map("time_start") @db.Time()
-  timeEnd   DateTime? @map("time_end") @db.Time()
-  price     BigInt
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime? @updatedAt @map("updated_at")
-  deletedAt DateTime? @map("deleted_at")
+  id          Int       @id @default(autoincrement())
+  courseId    Int       @map("course_id")
+  type        ClassType
+  code        String    @unique @db.VarChar(25)
+  name        String    @db.VarChar(255)
+  description String?
+  startDate   DateTime? @map("start_date") @db.Date
+  endDate     DateTime? @map("end_date") @db.Date
+  weekdays    String?   @db.VarChar(50)
+  timeStart   DateTime? @map("time_start") @db.Time()
+  timeEnd     DateTime? @map("time_end") @db.Time()
+  price       BigInt
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime? @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
 
   course     Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
   admissions Admission[]
@@ -116,18 +129,37 @@ model Class {
   @@map("classes")
 }
 
+model Student {
+  id        Int       @id @default(autoincrement())
+  userId    String?   @map("user_id")
+  code      String    @unique @db.Char(6)
+  name      String?   @db.VarChar(100)
+  email     String?   @unique @db.VarChar(100)
+  phone     String?   @db.VarChar(100)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  admissions Admission[]
+
+  @@map("students")
+}
+
 model Admission {
-  id           Int       @id @default(autoincrement())
-  userId       String    @map("user_id")
-  classId      Int       @map("class_id")
-  registeredAt DateTime  @default(now()) @map("registered_at")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime? @updatedAt @map("updated_at")
-  deletedAt    DateTime? @map("deleted_at")
+  id           Int             @id @default(autoincrement())
+  studentId    Int             @map("student_id")
+  classId      Int             @map("class_id")
+  status       AdmissionStatus @default(pending)
+  remarks      String?
+  paidAt       DateTime?       @map("paid_at")
+  registeredAt DateTime        @default(now()) @map("registered_at")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime?       @updatedAt @map("updated_at")
+  deletedAt    DateTime?       @map("deleted_at")
 
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  class Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+  class   Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, classId])
+  @@unique([studentId, classId])
   @@map("admissions")
 }

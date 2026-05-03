@@ -13,7 +13,6 @@ export default {
         return {
           id: profile.sub,
           name: profile.name,
-          full_name: profile.name,
           email: profile.email,
           image: profile.picture,
         }

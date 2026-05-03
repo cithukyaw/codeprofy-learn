@@ -12,8 +12,6 @@ const users = async () => {
     update: {},
     create: {
       name: 'Administrator',
-      full_name: 'Administrator',
-      email: 'admin@localhost.com',
       role: 'admin',
     },
   });
@@ -31,6 +29,7 @@ const courses = async () => {
 <li>Chapter 3: JavaScript ES6+ & jQuery</li>
 <li>Chapter 4: Final Project</li></ul>`,
       duration: '3 months',
+      price: 250000,
       repo: 'web-development-starter-course',
     },
     {
@@ -45,6 +44,7 @@ const courses = async () => {
 <li>Chapter 5: RESTful APIs & Full-Stack Integration</li>
 <li>Chapter 6: Final Project & Deployment</li></ul>`,
       duration: '3 months',
+      price: 350000,
       repo: 'web-development-pro-course',
     },
     {
@@ -61,6 +61,7 @@ const courses = async () => {
 <li>Chapter 7: Full-Stack with Next.js & Tailwind CSS</li>
 <li>Chapter 8: Capstone Project</li></ul>`,
       duration: '3 months',
+      price: 350000,
       repo: 'web-development-next-course',
     },
   ];
@@ -77,6 +78,7 @@ const courses = async () => {
           description: course.description,
           outline: course.outline,
           duration: course.duration,
+          price: course.price,
           repo: course.repo,
           active: true,
         },
