@@ -49,6 +49,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
         if (student) {
           token.studentId = student.id;
+          token.studentName = student.name;
+          token.studentCode = student.code;
         }
       } else if (token.sub && token.studentId === undefined) {
         const student = await prisma.student.findFirst({
@@ -56,6 +58,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
         if (student) {
           token.studentId = student.id;
+          token.studentName = student.name;
+          token.studentCode = student.code;
         }
       }
 
@@ -66,6 +70,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.id = token.sub as string;
         if (typeof token.studentId === "number") {
           session.user.studentId = token.studentId;
+          session.user.studentName = typeof token.studentName === "string" ? token.studentName : null;
+          session.user.studentCode = typeof token.studentCode === "string" ? token.studentCode : null;
         }
       }
       return session;

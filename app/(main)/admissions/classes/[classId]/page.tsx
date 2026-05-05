@@ -3,7 +3,7 @@ import {notFound, redirect} from "next/navigation";
 import type {Metadata} from "next";
 import {auth} from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import {formatClassTime, formatDate, formatPrice, getClassType} from "@/lib/utils";
+import {formatDate, formatPrice, formatTimeRange, getClassType} from "@/lib/utils";
 import CalendarIcon from "@/app/components/icons/CalendarIcon";
 import ClockIcon from "@/app/components/icons/ClockIcon";
 import DollarIcon from "@/app/components/icons/DollarIcon";
@@ -150,10 +150,7 @@ export default async function AdmissionClassPage({ params }: PageProps) {
                     Class time
                   </dt>
                   <dd className="mt-1">
-                    {formatClassTime(classRecord.timeStart)}
-                    {classRecord.timeEnd
-                      ? ` – ${formatClassTime(classRecord.timeEnd)}`
-                      : ""}
+                    {formatTimeRange(classRecord.timeStart, classRecord.timeEnd)}
                     <span className="text-slate-400 pl-2">({getClassType(classRecord.type)})</span>
                   </dd>
                 </div>

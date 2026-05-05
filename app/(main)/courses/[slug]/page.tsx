@@ -1,9 +1,8 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import prisma from "@/lib/prisma";
-import {auth} from "@/lib/auth";
 import EnrollButton from "./components/EnrollButton";
-import {formatClassTime, formatDate, formatPrice, getClassType} from "@/lib/utils";
+import {formatDate, formatPrice, formatTimeRange, getClassType} from "@/lib/utils";
 import CalendarIcon from "@/app/components/icons/CalendarIcon";
 import ClockIcon from "@/app/components/icons/ClockIcon";
 import DollarIcon from "@/app/components/icons/DollarIcon";
@@ -239,8 +238,7 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
                                 Class Time
                               </p>
                               <p className="text-slate-300">
-                                {formatClassTime(classItem.timeStart)}
-                                {classItem.timeEnd ? ` - ${formatClassTime(classItem.timeEnd)}` : ""}
+                                {formatTimeRange(classItem.timeStart, classItem.timeEnd)}
                                 <span className="text-slate-400 pl-2">({getClassType(classItem.type)})</span>
                               </p>
                             </div>

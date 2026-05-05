@@ -29,6 +29,15 @@ export const formatClassTime = (value: Date | string): string => {
     });
 }
 
+export const formatTimeRange = (start: Date | null, end: Date | null) => {
+  if (!start && !end) return "Time pending";
+
+  const startTime = start ? formatClassTime(start) : "";
+  const endTime = end ? formatClassTime(end) : "";
+
+  return [startTime, endTime].filter(Boolean).join(" - ");
+}
+
 export const formatDate = (dt: Date | string) => {
   return new Date(dt).toLocaleDateString("en-US", {
     year: "numeric",
