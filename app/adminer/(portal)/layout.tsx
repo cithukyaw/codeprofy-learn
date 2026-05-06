@@ -1,6 +1,7 @@
 import Link from "next/link";
-import {signOut} from "@/lib/auth";
-import {ADMIN_PATH} from "@/lib/constants";
+import { redirect } from "next/navigation";
+import { adminAuth, adminSignOut } from "@/lib/admin-auth";
+import { ADMIN_PATH } from "@/lib/constants";
 import SidebarNav from "./SidebarNav";
 
 const menuItems = [
@@ -29,29 +30,13 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // const session = await auth();
-  //
-  // if (!session?.user?.id) {
-  //   redirect("/login?callbackUrl=/admissions");
-  // }
-  //
-  // const admin = await prisma.user.findFirst({
-  //   where: {
-  //     id: session.user.id,
-  //     role: "admin",
-  //     deletedAt: null,
-  //   },
-  //   select: {
-  //     name: true,
-  //     email: true,
-  //   },
-  // });
-  //
-  // if (!admin) {
-  //   redirect("/dashboard");
-  // }
+  const session = await adminAuth();
 
-  const adminName = "Admin";
+  if (!session?.user) {
+    redirect(`/${ADMIN_PATH}login`);
+  }
+
+  const adminName = session.user.name ?? session.user.email ?? "Admin";
 
   return (
     <div className="min-h-screen bg-white text-slate-950">
@@ -72,7 +57,7 @@ export default async function AdminLayout({
           className="mt-auto"
           action={async () => {
             "use server";
-            await signOut({ redirectTo: "/" });
+            await adminSignOut({ redirectTo: `/${ADMIN_PATH}login` });
           }}
         >
           <button

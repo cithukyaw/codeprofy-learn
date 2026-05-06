@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { formatDate, formatPrice, formatTimeRange, getClassType } from "@/lib/utils";
 import prisma from "@/lib/prisma";
-import Title from "@/app/adminer/components/Title";
+import Title from "@/app/adminer/(portal)/components/Title";
 
 export const metadata: Metadata = {
   title: "Classes - Devgency School Admin",

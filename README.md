@@ -45,12 +45,15 @@ cp env.example .env
 bunx prisma migrate dev
 
 # Seed initial data (optional)
-bun run seed
+bun seed
+
+# Create admin credentials
+bun admin:credentials --email admin@yourschool.com --password "YourStrongPassword!"
 ```
 
 4. Set up courses
 ```bash
-bun run courses
+bun courses
 ```
 
 5. Start the development server:
@@ -68,18 +71,21 @@ Open [http://localhost:3000](http://localhost:3000) to see the application.
 | `AUTH_SECRET`        | NextAuth secret key                    |
 | `AUTH_GOOGLE_ID`     | Google OAuth client ID                 |
 | `AUTH_GOOGLE_SECRET` | Google OAuth client secret             |
+| `ADMIN_AUTH_SECRET`  | NextAuth secret key for admin          |
 | `GITHUB_TOKEN`       | GitHub personal access token           |
 | `REPO_OWNER`         | GitHub repository owner                |
 | `GIT_BRANCH`         | Default Git branch (default: `master`) |
 
 ## Scripts
 
-| Command           | Description                              |
-|-------------------|------------------------------------------|
-| `bun dev`         | Start development server with Turbopack  |
-| `bun run build`   | Build for production                     |
-| `bun run seed`    | Seed database with initial data          |
-| `bun run courses` | Download/sync course content from GitHub |
+| Command                 | Description                              |
+|-------------------------|------------------------------------------|
+| `bun dev`               | Start development server with Turbopack  |
+| `bun run build`         | Build for production                     |
+| `bun seed`              | Seed database with initial data          |
+| `bun courses`           | Download/sync course content from GitHub |
+| `bun classes`           | Generate dummy classes                   |
+| `bun admin:credentials` | Create admin credentials                 |
 
 ## Project Structure
 
@@ -91,7 +97,7 @@ app/              # Next.js App Router pages
 components/       # React components
 lib/              # Utilities (auth, prisma)
 prisma/           # Database schema & migrations
-scripts/          # Course downloader utility
+scripts/          # Command scripts
 public/           # Static assets
 ```
 
@@ -102,6 +108,19 @@ public/           # Static assets
 - **Class** – Scheduled course instances with dates/times
 - **Admission** – Student enrollments linking users to classes
 - **Account/Session** – NextAuth authentication tables
+
+### Schema Update
+
+After updating `schema.prisma`, run the following commands:
+
+```bash
+# create migration and run at once
+bunx prisma migrate dev --name <file_name>
+
+# create migration and run separately
+bunx prisma migrate dev --create-only --name <file_name>
+bunx prisma migrate dev
+```
 
 ## Deployment
 

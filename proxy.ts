@@ -1,13 +1,42 @@
-import { NextResponse } from "next/server";
+import {type NextRequest, NextResponse} from "next/server";
 import NextAuth from "next-auth";
-import authConfig from "@/lib/auth.config";
+import adminAuthConfig from "@/lib/admin-auth.config";
+import studentAuthConfig from "@/lib/auth.config";
+import {ADMIN_PATH} from "@/lib/constants";
 
-const { auth } = NextAuth(authConfig);
+/**
+ * Two isolated NextAuth instances (Edge-safe configs only):
+ *   adminAuth  → reads the "admin-session-token" cookie (signed with ADMIN_AUTH_SECRET)
+ *   studentAuth → reads the default "authjs.session-token" cookie (signed with AUTH_SECRET)
+ */
+const { auth: adminAuth }   = NextAuth(adminAuthConfig);
+const { auth: studentAuth } = NextAuth(studentAuthConfig);
 
-export default auth((req) => {
+// ── Admin route handler ────────────────────────────────────────────────────────
+const withAdminAuth = adminAuth(async (req) => {
+  const { pathname } = req.nextUrl;
+  const isLoginPage  = pathname === `/${ADMIN_PATH}login`;
+
+  // Already authenticated → bounce away from the login page
+  if (req.auth && isLoginPage) {
+    return NextResponse.redirect(new URL(`/${ADMIN_PATH}admissions`, req.url));
+  }
+
+  // Not authenticated → redirect to login, preserving the intended destination
+  if (!req.auth && !isLoginPage) {
+    const loginUrl = new URL(`/${ADMIN_PATH}login`, req.url);
+    loginUrl.searchParams.set("callbackUrl", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return NextResponse.next();
+});
+
+// ── Student route handler ──────────────────────────────────────────────────────
+const withStudentAuth = studentAuth(async (req) => {
   const { pathname } = req.nextUrl;
 
-  // Allow public routes: login page, auth API, static assets
+  // Public routes — always allow through
   if (
     pathname === "/" ||
     pathname.startsWith("/login") ||
@@ -20,7 +49,7 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
-  // Redirect unauthenticated users to login
+  // Unauthenticated → redirect to student login
   if (!req.auth) {
     const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("callbackUrl", pathname);
@@ -29,6 +58,21 @@ export default auth((req) => {
 
   return NextResponse.next();
 });
+
+// ── Main proxy ─────────────────────────────────────────────────────────────────
+export default async function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+
+  // All /adminer/* paths → admin session cookie
+  if (pathname.startsWith(`/${ADMIN_PATH}`.substring(0, ADMIN_PATH.length - 1))) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return withAdminAuth(req, {} as any);
+  }
+
+  // Everything else → student session cookie
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return withStudentAuth(req, {} as any);
+}
 
 export const config = {
   matcher: [

@@ -5,7 +5,7 @@ import { formatDate, formatPrice, formatTimeRange, getClassType } from "@/lib/ut
 import prisma from "@/lib/prisma";
 import { updateAdmission } from "../actions";
 import {ADMIN_PATH, ADMISSION_STATUS} from "@/lib/constants";
-import Title from "@/app/adminer/components/Title";
+import Title from "@/app/adminer/(portal)/components/Title";
 
 type PageProps = { params: Promise<{ admissionId: string }> };
 

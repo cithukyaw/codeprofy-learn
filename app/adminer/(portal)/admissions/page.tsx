@@ -3,7 +3,7 @@ import type {Metadata} from "next";
 import type {AdmissionStatus} from "@/generated/prisma/enums";
 import prisma from "@/lib/prisma";
 import {ADMIN_PATH, ADMISSION_STATUS} from "@/lib/constants";
-import Title from "@/app/adminer/components/Title";
+import Title from "@/app/adminer/(portal)/components/Title";
 
 export const metadata: Metadata = {
   title: "Admissions - Devgency School Admin",
