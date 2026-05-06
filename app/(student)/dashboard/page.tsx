@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import {auth} from "@/lib/auth";
 import {formatTimeRange} from "@/lib/utils";
 import CalendarCard from "./CalendarCard";
+import {ADMISSION_STATUS} from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Dashboard - Devgency School",
@@ -32,7 +33,7 @@ async function getStudentCourses(studentId: number) {
       studentId,
       deletedAt: null,
       status: {
-        in: ["pending", "approved"],
+        in: [ADMISSION_STATUS.PENDING, ADMISSION_STATUS.APPROVED],
       },
       class: {
         active: true,
@@ -119,7 +120,7 @@ export default async function DashboardPage() {
               {admissions.length > 0 ? (
                 <div className="space-y-4">
                   {admissions.map((admission) => {
-                    const courseHref = admission.status === "approved"
+                    const courseHref = admission.status === ADMISSION_STATUS.APPROVED
                       ? `/reader/courses/${admission.class.course.slug}`
                       : `/courses/${admission.class.course.slug}`;
 
@@ -160,7 +161,7 @@ export default async function DashboardPage() {
                           >
                             View Course
                           </Link>
-                          { admission.status === "approved" ?
+                          { admission.status === ADMISSION_STATUS.APPROVED ?
                             <Link
                               href="#"
                               className="inline-flex items-center justify-center rounded-lg bg-teal-500 px-4 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-teal-500/20 transition-colors hover:bg-teal-400"
