@@ -8,7 +8,7 @@ interface ClassData {
   description?: string;
   startDate?: Date;
   endDate?: Date;
-  weekdays?: string;
+  weekdays?: number[];
   timeStart?: string;
   timeEnd?: string;
   price: bigint;
@@ -40,7 +40,7 @@ async function generateClasses() {
           name: "Web Development Starter (Online)",
           description: "Online class for web development starter course",
           startDate: new Date("2026-06-01"),
-          weekdays: "Thu, Fri",
+          weekdays: [4, 5],
           timeStart: "18:30",
           timeEnd: "20:30",
           price: BigInt(250_000),
@@ -54,7 +54,7 @@ async function generateClasses() {
           name: "Web Development Next (Online)",
           description: "Online class for web development next course",
           startDate: new Date("2026-06-01"),
-          weekdays: "Sat, Sun",
+          weekdays: [0, 6],
           timeStart: "09:00",
           timeEnd: "11:00",
           price: BigInt(3500_00),
@@ -66,7 +66,7 @@ async function generateClasses() {
           name: "Web Development Next (In-person)",
           description: "In-person class for web development next course",
           startDate: new Date("2026-06-01"),
-          weekdays: "Mon, Wed, Fri",
+          weekdays: [1, 3, 5],
           timeStart: "18:00",
           timeEnd: "20:00",
           price: BigInt(4000_00),

@@ -8,7 +8,8 @@ CREATE TYPE "AdmissionStatus" AS ENUM ('pending', 'approved', 'cancelled');
 CREATE TYPE "ClassType" AS ENUM ('online', 'offline');
 
 -- AlterTable
-ALTER TABLE "users" ADD COLUMN     "role" "Role" NOT NULL DEFAULT 'student';
+ALTER TABLE "users" ADD COLUMN     "password" VARCHAR(255),
+ADD COLUMN     "role" "Role" NOT NULL DEFAULT 'student';
 
 -- CreateTable
 CREATE TABLE "courses" (
@@ -38,10 +39,11 @@ CREATE TABLE "classes" (
     "description" TEXT,
     "start_date" DATE,
     "end_date" DATE,
-    "weekdays" VARCHAR(50),
+    "weekdays" INTEGER[] DEFAULT ARRAY[]::INTEGER[],
     "time_start" TIME,
     "time_end" TIME,
     "price" BIGINT NOT NULL,
+    "live_link" VARCHAR(255),
     "active" BOOLEAN NOT NULL DEFAULT true,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3),
@@ -70,6 +72,7 @@ CREATE TABLE "admissions" (
     "id" SERIAL NOT NULL,
     "student_id" INTEGER NOT NULL,
     "class_id" INTEGER NOT NULL,
+    "code" VARCHAR(10) NOT NULL,
     "status" "AdmissionStatus" NOT NULL DEFAULT 'pending',
     "remarks" TEXT,
     "paid_at" TIMESTAMP(3),
@@ -89,6 +92,9 @@ CREATE UNIQUE INDEX "students_code_key" ON "students"("code");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "students_email_key" ON "students"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "admissions_code_key" ON "admissions"("code");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "admissions_student_id_class_id_key" ON "admissions"("student_id", "class_id");

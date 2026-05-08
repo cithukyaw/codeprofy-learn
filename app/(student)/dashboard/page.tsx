@@ -3,29 +3,15 @@ import {redirect} from "next/navigation";
 import type {Metadata} from "next";
 import prisma from "@/lib/prisma";
 import {auth} from "@/lib/auth";
-import {formatTimeRange} from "@/lib/utils";
+import {formatDate, formatTimeRange, getOccurrenceStart, getWeekdays} from "@/lib/utils";
 import CalendarCard from "./CalendarCard";
-import {ADMISSION_STATUS} from "@/lib/constants";
+import {ADMISSION_STATUS, UPCOMING_CLASS} from "@/lib/constants";
+import {addDays, endOfDay, startOfDay} from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Dashboard - Devgency School",
   description: "Student dashboard for courses, upcoming classes, and calendar.",
 };
-
-const upcomingClasses = [
-  {
-    className: "Module Review",
-    courseName: "Modern Web Development",
-    date: "May 8, 2026",
-    time: "07:00 PM - 08:00 PM",
-  },
-  {
-    className: "Live Practice",
-    courseName: "JavaScript Fundamentals",
-    date: "May 10, 2026",
-    time: "06:30 PM - 07:30 PM",
-  },
-];
 
 async function getStudentCourses(studentId: number) {
   return prisma.admission.findMany({
@@ -67,8 +53,88 @@ async function getStudentCourses(studentId: number) {
   });
 }
 
-function formatDays(value: string | null) {
-  return value || "Schedule pending";
+function getWindowWeekdays(startDate: Date) {
+  return Array.from({ length: UPCOMING_CLASS.DAYS }, (_, offset) => addDays(startDate, offset).getDay());
+}
+
+async function getUpcomingClasses(studentId: number) {
+  const today = startOfDay(new Date());
+  const windowEnd = endOfDay(addDays(today, UPCOMING_CLASS.DAYS - 1));
+  const windowWeekdays = getWindowWeekdays(today);
+  const now = new Date();
+
+  const approvedAdmissions = await prisma.admission.findMany({
+    where: {
+      studentId,
+      deletedAt: null,
+      status: ADMISSION_STATUS.APPROVED,
+      class: {
+        active: true,
+        deletedAt: null,
+        startDate: { not: null, lte: windowEnd },
+        weekdays: { hasSome: windowWeekdays },
+        OR: [
+          { endDate: null },
+          { endDate: { gte: today } },
+        ],
+        course: {
+          active: true,
+          deletedAt: null,
+        },
+      },
+    },
+    select: {
+      id: true,
+      class: {
+        select: {
+          id: true,
+          name: true,
+          startDate: true,
+          endDate: true,
+          weekdays: true,
+          timeStart: true,
+          timeEnd: true,
+          course: {
+            select: {
+              title: true,
+              slug: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  return approvedAdmissions
+    .flatMap((admission) => {
+      const classStart = admission.class.startDate ? startOfDay(admission.class.startDate) : null;
+      const classEnd = admission.class.endDate ? endOfDay(admission.class.endDate) : null;
+
+      return Array.from({ length: UPCOMING_CLASS.DAYS }, (_, offset) => {
+        const occurrenceDate = startOfDay(addDays(today, offset));
+        const startsAt = getOccurrenceStart(occurrenceDate, admission.class.timeStart);
+
+        if (!admission.class.weekdays.includes(occurrenceDate.getDay())) return null;
+        if (classStart && occurrenceDate < classStart) return null;
+        if (classEnd && occurrenceDate > classEnd) return null;
+        if (startsAt < now) return null;
+
+        return {
+          admissionId: admission.id,
+          classId: admission.class.id,
+          className: admission.class.name,
+          courseName: admission.class.course.title,
+          courseSlug: admission.class.course.slug,
+          date: occurrenceDate,
+          startsAt,
+          timeStart: admission.class.timeStart,
+          timeEnd: admission.class.timeEnd,
+        };
+      });
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null)
+    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
+    .slice(0, UPCOMING_CLASS.LIMIT);
 }
 
 export default async function DashboardPage() {
@@ -78,7 +144,10 @@ export default async function DashboardPage() {
     redirect("/login?callbackUrl=/dashboard");
   }
 
-  const admissions = await getStudentCourses(session.user.studentId);
+  const [admissions, upcomingClasses] = await Promise.all([
+    getStudentCourses(session.user.studentId),
+    getUpcomingClasses(session.user.studentId),
+  ]);
 
   return (
     <div className="min-h-screen px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
@@ -141,7 +210,7 @@ export default async function DashboardPage() {
                               <svg viewBox="0 0 24 24" className="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
                               </svg>
-                              {formatDays(admission.class.weekdays)}
+                              {getWeekdays(admission.class.weekdays)}
                             </span>
                             <span className="inline-flex items-center gap-2">
                               <svg viewBox="0 0 24 24" className="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -188,12 +257,12 @@ export default async function DashboardPage() {
             <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-5 shadow-2xl shadow-black/20 sm:p-6">
               <h2 className="text-xl font-bold text-white">Upcoming Classes</h2>
               <div className="mt-5 grid lg:grid-cols-2 gap-6">
-                {upcomingClasses.map((item) => (
-                  <article key={`${item.className}-${item.date}`} className="rounded-xl border border-white/10 bg-slate-800/70 p-4">
+                {upcomingClasses.length > 0 ? upcomingClasses.map((item) => (
+                  <article key={`${item.admissionId}-${item.classId}-${item.startsAt.toISOString()}`} className="rounded-xl border border-white/10 bg-slate-800/70 p-4">
                     <p className="font-semibold text-white">{item.className}</p>
                     <p className="mt-1 text-sm text-teal-300">{item.courseName}</p>
                     <p className="mt-3 text-sm text-slate-400">
-                      {item.date} • {item.time}
+                      {formatDate(item.date)} • {formatTimeRange(item.timeStart, item.timeEnd)}
                     </p>
                     <Link
                       href="#"
@@ -202,7 +271,14 @@ export default async function DashboardPage() {
                       Join now
                     </Link>
                   </article>
-                ))}
+                )) : (
+                  <div className="rounded-xl border border-dashed border-white/10 bg-slate-800/40 px-5 py-10 text-center lg:col-span-2">
+                    <p className="text-base font-semibold text-white">No upcoming classes</p>
+                    <p className="mt-2 text-sm text-slate-400">
+                      Approved classes scheduled in the next 7 days will appear here.
+                    </p>
+                  </div>
+                )}
               </div>
             </section>
           </div>

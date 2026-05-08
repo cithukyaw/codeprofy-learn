@@ -3,11 +3,12 @@ import {notFound, redirect} from "next/navigation";
 import type {Metadata} from "next";
 import {auth} from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import {formatDate, formatPrice, formatTimeRange, getClassType} from "@/lib/utils";
+import {formatDate, formatPrice, formatTimeRange, getClassType, getWeekdays} from "@/lib/utils";
 import CalendarIcon from "@/app/components/icons/CalendarIcon";
 import ClockIcon from "@/app/components/icons/ClockIcon";
 import DollarIcon from "@/app/components/icons/DollarIcon";
 import AdmissionForm from "./AdmissionForm";
+import ComputerIcon from "@/app/components/icons/ComputerIcon";
 
 type PageProps = { params: Promise<{ classId: string }> };
 
@@ -151,11 +152,24 @@ export default async function AdmissionClassPage({ params }: PageProps) {
                   </dt>
                   <dd className="mt-1">
                     {formatTimeRange(classRecord.timeStart, classRecord.timeEnd)}
-                    <span className="text-slate-400 pl-2">({getClassType(classRecord.type)})</span>
+                    <span className="text-slate-400 pl-2">({getWeekdays(classRecord.weekdays)})</span>
                   </dd>
                 </div>
               </div>
             )}
+
+            <div className="flex items-start gap-3">
+              <ComputerIcon />
+              <div>
+                <p className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
+                  Class Type
+                </p>
+                <p className="text-slate-300 font-medium">
+                  {getClassType(classRecord.type)}
+                </p>
+              </div>
+            </div>
+
             <div className="flex items-start gap-3">
               <DollarIcon />
               <div>

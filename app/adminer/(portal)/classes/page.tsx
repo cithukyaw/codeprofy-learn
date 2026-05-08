@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { formatDate, formatPrice, formatTimeRange, getClassType } from "@/lib/utils";
+import {formatDate, formatPrice, formatTimeRange, getClassType, getWeekdays} from "@/lib/utils";
 import prisma from "@/lib/prisma";
 import Title from "@/app/adminer/(portal)/components/Title";
 
@@ -17,6 +17,7 @@ export default async function ClassesPage() {
       name: true,
       type: true,
       startDate: true,
+      weekdays: true,
       timeStart: true,
       timeEnd: true,
       price: true,
@@ -55,7 +56,7 @@ export default async function ClassesPage() {
                   <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700">{getClassType(item.type)}</td>
                   <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700">
                     <div>{item.startDate ? formatDate(item.startDate) : "Date pending"}</div>
-                    <div>{formatTimeRange(item.timeStart, item.timeEnd)}</div>
+                    <div>{formatTimeRange(item.timeStart, item.timeEnd)} ({getWeekdays(item.weekdays)})</div>
                   </td>
                   <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700 text-right">{formatPrice(item.price)}</td>
                   <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700 text-center">{item._count.admissions}</td>

@@ -2,12 +2,14 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import prisma from "@/lib/prisma";
 import EnrollButton from "./components/EnrollButton";
-import {formatDate, formatPrice, formatTimeRange, getClassType} from "@/lib/utils";
+import {formatDate, formatPrice, formatTimeRange, getClassType, getWeekdays} from "@/lib/utils";
 import CalendarIcon from "@/app/components/icons/CalendarIcon";
 import ClockIcon from "@/app/components/icons/ClockIcon";
 import DollarIcon from "@/app/components/icons/DollarIcon";
 import LeftArrowIcon from "@/app/components/icons/LeftArrowIcon";
+import PlusIcon from "@/app/components/icons/PlusIcon";
 import {Metadata} from "next";
+import ComputerIcon from "@/app/components/icons/ComputerIcon";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -239,21 +241,33 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
                               </p>
                               <p className="text-slate-300">
                                 {formatTimeRange(classItem.timeStart, classItem.timeEnd)}
-                                <span className="text-slate-400 pl-2">({getClassType(classItem.type)})</span>
+                                <span className="text-slate-400 pl-2">({getWeekdays(classItem.weekdays)})</span>
                               </p>
                             </div>
                           </div>
                         )}
 
+                        <div className="flex items-start gap-3">
+                          <ComputerIcon />
+                          <div>
+                            <p className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
+                              Class Type
+                            </p>
+                            <p className="text-slate-300 font-medium">
+                              {getClassType(classItem.type)}
+                            </p>
+                          </div>
+                        </div>
+
                         {classItem.price && (
                           <div className="flex items-start gap-3">
-                            <DollarIcon />
+                            <DollarIcon/>
                             <div>
                               <p className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
                                 Price
                               </p>
                               <p className="text-slate-300 font-medium">
-                                {formatPrice(classItem.price)}
+                              {formatPrice(classItem.price)}
                               </p>
                             </div>
                           </div>

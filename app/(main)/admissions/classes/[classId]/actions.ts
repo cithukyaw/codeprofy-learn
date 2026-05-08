@@ -3,7 +3,7 @@
 import {redirect} from "next/navigation";
 import {auth} from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import {isUniqueViolation} from "@/lib/utils";
+import {generateCode, isUniqueViolation} from "@/lib/utils";
 
 export async function submitAdmission(
   _prev: { error?: string } | null,
@@ -54,6 +54,7 @@ export async function submitAdmission(
         data: {
           studentId: session.user.studentId,
           classId,
+          code: generateCode(),
         },
       }),
     ]);
