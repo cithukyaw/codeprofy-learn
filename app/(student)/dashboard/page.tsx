@@ -3,10 +3,12 @@ import {redirect} from "next/navigation";
 import type {Metadata} from "next";
 import prisma from "@/lib/prisma";
 import {auth} from "@/lib/auth";
-import {formatDate, formatTimeRange, getOccurrenceStart, getWeekdays} from "@/lib/utils";
+import {formatDate, formatTimeRange} from "@/lib/formatter.utils";
+import {getOccurrenceStart} from "@/lib/datetime.utils";
+import {getWeekdays} from "@/lib/datetime.utils";
 import CalendarCard from "./CalendarCard";
 import {ADMISSION_STATUS, UPCOMING_CLASS} from "@/lib/constants";
-import {addDays, endOfDay, startOfDay} from "@/lib/utils";
+import {addDays, endOfDay, startOfDay} from "@/lib/datetime.utils";
 
 export const metadata: Metadata = {
   title: "Dashboard - Devgency School",

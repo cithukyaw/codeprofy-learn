@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { formatDate, formatPrice, formatTimeRange, getClassType } from "@/lib/utils";
+import { formatDate, formatPrice, formatTimeRange } from "@/lib/formatter.utils";
+import { getClassType } from "@/lib/utils";
 import prisma from "@/lib/prisma";
 import { updateAdmission } from "../actions";
 import {ADMIN_PATH, ADMISSION_STATUS} from "@/lib/constants";

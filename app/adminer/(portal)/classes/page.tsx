@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import {formatDate, formatPrice, formatTimeRange, getClassType, getWeekdays} from "@/lib/utils";
+import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
+import {getClassType} from "@/lib/utils";
+import {getWeekdays} from "@/lib/datetime.utils";
 import prisma from "@/lib/prisma";
 import Title from "@/app/adminer/(portal)/components/Title";
 
