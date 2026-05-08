@@ -276,12 +276,21 @@ export default async function CourseDetailPage({ params, }: { params: Promise<{ 
                         )}
                       </div>
 
-                      <EnrollButton
-                        classId={classItem.id}
-                        availableClasses={1}
-                        caption="Enroll For This Class"
-                        variant="full"
-                      />
+                      {classItem.active ? (
+                        <EnrollButton
+                          classId={classItem.id}
+                          availableClasses={1}
+                          caption="Enroll For This Class"
+                          variant="full"
+                        />
+                      ) : (
+                        <button
+                          disabled
+                          className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-slate-700/50 px-6 py-3 text-sm font-semibold text-slate-400 cursor-not-allowed"
+                        >
+                          Coming Soon
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
