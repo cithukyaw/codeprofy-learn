@@ -4,6 +4,7 @@ import type {AdmissionStatus} from "@/generated/prisma/enums";
 import prisma from "@/lib/prisma";
 import {ADMIN_PATH, ADMISSION_STATUS} from "@/lib/constants";
 import Title from "@/app/adminer/(portal)/components/Title";
+import ActionButton from "@/app/adminer/(portal)/components/ActionButton";
 
 export const metadata: Metadata = {
   title: "Admissions - Devgency School Admin",
@@ -132,12 +133,7 @@ export default async function AdmissionsPage({ searchParams }: PageProps) {
                     </span>
                   </td>
                   <td className="whitespace-nowrap px-5 py-4 text-right text-sm">
-                    <Link
-                      href={`/${ADMIN_PATH}admissions/${admission.id}`}
-                      className="inline-flex items-center justify-center rounded-lg bg-slate-950 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
-                    >
-                      View
-                    </Link>
+                    <ActionButton caption="View" link={`/${ADMIN_PATH}admissions/${admission.id}`} />
                   </td>
                 </tr>
               ))}

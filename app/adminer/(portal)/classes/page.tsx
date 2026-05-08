@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
 import {getClassType} from "@/lib/utils";
 import {getWeekdays} from "@/lib/datetime.utils";
 import prisma from "@/lib/prisma";
 import Title from "@/app/adminer/(portal)/components/Title";
+import { ADMIN_PATH } from "@/lib/constants";
+import PlusIcon from "@/app/components/icons/PlusIcon";
+import ActionButton from "@/app/adminer/(portal)/components/ActionButton";
 
 export const metadata: Metadata = {
   title: "Classes - Devgency School Admin",
@@ -31,7 +35,16 @@ export default async function ClassesPage() {
 
   return (
     <>
-      <Title title="Classes" subtitle={`${classes.length} class${classes.length === 1 ? "" : "es"}`} />
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <Title title="Classes" subtitle={`${classes.length} class${classes.length === 1 ? "" : "es"}`} />
+        <Link
+          href={`/${ADMIN_PATH}classes/setup`}
+          className="inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold bg-green-800 text-white transition-colors hover:bg-green-700"
+        >
+          <PlusIcon />
+          New Class
+        </Link>
+      </div>
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
@@ -45,6 +58,7 @@ export default async function ClassesPage() {
                 <th className="px-5 py-3 text-center text-xs font-bold uppercase tracking-wider text-slate-500">Price</th>
                 <th className="px-5 py-3 text-centertext-xs font-bold uppercase tracking-wider text-slate-500">Registrations</th>
                 <th className="px-5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Status</th>
+                <th className="px-5 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 bg-white">
@@ -70,6 +84,9 @@ export default async function ClassesPage() {
                     }`}>
                       {item.active ? "Active" : "Inactive"}
                     </span>
+                  </td>
+                  <td className="whitespace-nowrap px-5 py-4 text-right text-sm">
+                    <ActionButton caption="Edit" link={`/${ADMIN_PATH}classes/setup/${item.id}`} />
                   </td>
                 </tr>
               ))}

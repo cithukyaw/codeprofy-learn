@@ -36,7 +36,7 @@ async function generateClasses() {
         {
           courseId: 1,
           type: "online",
-          code: "WDC-S1",
+          code: "WDCS-ON-1",
           name: "Web Development Starter (Online)",
           description: "Online class for web development starter course",
           startDate: new Date("2026-06-01"),
@@ -50,7 +50,7 @@ async function generateClasses() {
         {
           courseId: 3,
           type: "online",
-          code: "WDC-N1",
+          code: "WDCN-ON-1",
           name: "Web Development Next (Online)",
           description: "Online class for web development next course",
           startDate: new Date("2026-06-01"),
@@ -62,7 +62,7 @@ async function generateClasses() {
         {
           courseId: 3,
           type: "offline",
-          code: "WDC-N01",
+          code: "WDCN-IN-1",
           name: "Web Development Next (In-person)",
           description: "In-person class for web development next course",
           startDate: new Date("2026-06-01"),
