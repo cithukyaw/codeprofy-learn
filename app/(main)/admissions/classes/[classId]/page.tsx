@@ -11,6 +11,7 @@ import ClockIcon from "@/app/components/icons/ClockIcon";
 import DollarIcon from "@/app/components/icons/DollarIcon";
 import AdmissionForm from "./AdmissionForm";
 import ComputerIcon from "@/app/components/icons/ComputerIcon";
+import { APP_NAME } from "@/lib/constants";
 
 type PageProps = { params: Promise<{ classId: string }> };
 
@@ -20,7 +21,7 @@ export async function generateMetadata({
   const { classId: classIdParam } = await params;
   const classId = Number.parseInt(classIdParam, 10);
   if (!Number.isFinite(classId)) {
-    return { title: "Register - Devgency School" };
+    return { title: `Register - ${APP_NAME}` };
   }
 
   const classRecord = await prisma.class.findFirst({
@@ -29,11 +30,11 @@ export async function generateMetadata({
   });
 
   if (!classRecord?.course) {
-    return { title: "Register - Devgency School" };
+    return { title: `Register - ${APP_NAME}` };
   }
 
   return {
-    title: `Register: ${classRecord.name} - Devgency School`,
+    title: `Register: ${classRecord.name} - ${APP_NAME}`,
     description: `Complete registration for ${classRecord.name} — ${classRecord.course.title}.`,
   };
 }

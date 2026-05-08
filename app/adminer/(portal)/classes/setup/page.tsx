@@ -4,10 +4,10 @@ import prisma from "@/lib/prisma";
 import { createClass } from "../actions";
 import ClassSetupForm from "./ClassSetupForm";
 import Title from "@/app/adminer/(portal)/components/Title";
-import { ADMIN_PATH } from "@/lib/constants";
+import { ADMIN_PATH, APP_NAME } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "New Class - Devgency School Admin",
+  title: `New Class - ${APP_NAME} Admin`,
 };
 
 export default async function ClassCreatePage() {

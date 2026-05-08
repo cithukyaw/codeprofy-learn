@@ -3,10 +3,11 @@ import { signIn } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { Metadata } from "next";
+import { APP_NAME } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Sign In - Devgency School",
-  description: "Sign in to Devgency School to access courses and learning materials.",
+  title: `Sign In - ${APP_NAME}`,
+  description: `Sign in to ${APP_NAME} to access courses and learning materials.`,
 };
 
 export default async function LoginPage({
@@ -35,7 +36,7 @@ export default async function LoginPage({
         <div className="mb-7 flex justify-center">
           <Image
             src="/logo.png"
-            alt="Devgency School"
+            alt={APP_NAME}
             width={220}
             height={60}
             priority

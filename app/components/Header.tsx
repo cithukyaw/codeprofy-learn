@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { signOut } from "@/lib/auth";
+import { APP_NAME } from "@/lib/constants";
 
 export default async function Header() {
   const session = await auth();
@@ -13,7 +14,7 @@ export default async function Header() {
         <Link href="/" className="flex items-center">
           <Image
             src="/logo.png"
-            alt="devgency school"
+            alt={APP_NAME}
             width={160}
             height={44}
             priority

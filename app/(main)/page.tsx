@@ -4,9 +4,10 @@ import HeroButton from "@/app/components/HeroButton";
 import ClockIcon from "@/app/components/icons/ClockIcon";
 import RightArrowIcon from "@/app/components/icons/RightArrowIcon";
 import {Metadata} from "next";
+import { APP_NAME } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Devgency School - Learn. Build. Grow.",
+  title: `${APP_NAME} - Learn. Build. Grow.`,
   description: "Explore curated courses designed to take you from fundamentals to production-ready skills in modern web development.",
 };
 

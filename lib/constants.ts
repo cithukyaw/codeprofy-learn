@@ -1,3 +1,5 @@
+export const APP_NAME: string = 'DevBanco Learn';
+
 export const ADMIN_PATH: string = 'adminer/';
 
 export enum ADMISSION_STATUS {

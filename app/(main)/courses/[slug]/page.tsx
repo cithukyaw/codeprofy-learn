@@ -12,6 +12,7 @@ import LeftArrowIcon from "@/app/components/icons/LeftArrowIcon";
 import PlusIcon from "@/app/components/icons/PlusIcon";
 import {Metadata} from "next";
 import ComputerIcon from "@/app/components/icons/ComputerIcon";
+import { APP_NAME } from "@/lib/constants";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -25,14 +26,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (!course) {
     return {
-      title: "Course Not Found - Devgency School",
+      title: `Course Not Found - ${APP_NAME}`,
       description: "The requested course could not be found.",
     };
   }
 
   return {
-    title: `${course.title} - Devgency School`,
-    description: course.description || `Learn ${course.title} at Devgency School.`,
+    title: `${course.title} - ${APP_NAME}`,
+    description: course.description || `Learn ${course.title} at ${APP_NAME}.`,
   };
 }
 

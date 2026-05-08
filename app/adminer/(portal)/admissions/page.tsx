@@ -2,12 +2,12 @@ import Link from "next/link";
 import type {Metadata} from "next";
 import type {AdmissionStatus} from "@/generated/prisma/enums";
 import prisma from "@/lib/prisma";
-import {ADMIN_PATH, ADMISSION_STATUS} from "@/lib/constants";
+import {ADMIN_PATH, ADMISSION_STATUS, APP_NAME} from "@/lib/constants";
 import Title from "@/app/adminer/(portal)/components/Title";
 import ActionButton from "@/app/adminer/(portal)/components/ActionButton";
 
 export const metadata: Metadata = {
-  title: "Admissions - Devgency School Admin",
+  title: `Admissions - ${APP_NAME} Admin`,
   description: "Review and manage student class registrations.",
 };
 

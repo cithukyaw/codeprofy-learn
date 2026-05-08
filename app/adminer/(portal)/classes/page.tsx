@@ -5,12 +5,12 @@ import {getClassType} from "@/lib/utils";
 import {getWeekdays} from "@/lib/datetime.utils";
 import prisma from "@/lib/prisma";
 import Title from "@/app/adminer/(portal)/components/Title";
-import { ADMIN_PATH } from "@/lib/constants";
+import { ADMIN_PATH, APP_NAME } from "@/lib/constants";
 import PlusIcon from "@/app/components/icons/PlusIcon";
 import ActionButton from "@/app/adminer/(portal)/components/ActionButton";
 
 export const metadata: Metadata = {
-  title: "Classes - Devgency School Admin",
+  title: `Classes - ${APP_NAME} Admin`,
 };
 
 export default async function ClassesPage() {

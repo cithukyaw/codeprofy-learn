@@ -6,7 +6,7 @@ import { updateClass } from "../../actions";
 import ClassSetupForm from "../ClassSetupForm";
 import type { ClassData } from "../ClassSetupForm";
 import Title from "@/app/adminer/(portal)/components/Title";
-import { ADMIN_PATH } from "@/lib/constants";
+import { ADMIN_PATH, APP_NAME } from "@/lib/constants";
 
 type PageProps = { params: Promise<{ classId: string }> };
 
@@ -32,7 +32,7 @@ export async function generateMetadata({
   const classId = Number.parseInt(classIdParam, 10);
 
   if (!Number.isFinite(classId)) {
-    return { title: "Edit Class - Devgency School Admin" };
+    return { title: `Edit Class - ${APP_NAME} Admin` };
   }
 
   const cls = await prisma.class.findFirst({
@@ -42,8 +42,8 @@ export async function generateMetadata({
 
   return {
     title: cls
-      ? `Edit ${cls.name} - Devgency School Admin`
-      : "Edit Class - Devgency School Admin",
+      ? `Edit ${cls.name} - ${APP_NAME} Admin`
+      : `Edit Class - ${APP_NAME} Admin`,
   };
 }
 

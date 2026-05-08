@@ -2,9 +2,10 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import type {Metadata} from "next";
 import prisma from "@/lib/prisma";
+import { APP_NAME } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Thank you - Devgency School",
+  title: `Thank you - ${APP_NAME}`,
   description: "Your class registration was received.",
 };
 

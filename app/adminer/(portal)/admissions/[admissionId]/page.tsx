@@ -5,7 +5,7 @@ import { formatDate, formatPrice, formatTimeRange } from "@/lib/formatter.utils"
 import { getClassType } from "@/lib/utils";
 import prisma from "@/lib/prisma";
 import { updateAdmission } from "../actions";
-import {ADMIN_PATH, ADMISSION_STATUS} from "@/lib/constants";
+import {ADMIN_PATH, ADMISSION_STATUS, APP_NAME} from "@/lib/constants";
 import Title from "@/app/adminer/(portal)/components/Title";
 
 type PageProps = { params: Promise<{ admissionId: string }> };
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const admissionId = Number.parseInt(admissionIdParam, 10);
 
   if (!Number.isFinite(admissionId)) {
-    return { title: "Admission - Devgency School Admin" };
+    return { title: `Admission - ${APP_NAME} Admin` };
   }
 
   const admission = await prisma.admission.findFirst({
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: admission
       ? `${admission.student.name ?? "Student"} - ${admission.class.course.title}`
-      : "Admission - Devgency School Admin",
+      : `Admission - ${APP_NAME} Admin`,
   };
 }
 

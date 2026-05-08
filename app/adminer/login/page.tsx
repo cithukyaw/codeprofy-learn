@@ -2,11 +2,11 @@ import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import type { Metadata } from "next";
 import { adminAuth, adminSignIn } from "@/lib/admin-auth";
-import {ADMIN_PATH} from "@/lib/constants";
+import {ADMIN_PATH, APP_NAME} from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Admin Login - Devgency School",
-  description: "Sign in to the Devgency School admin panel.",
+  title: `Admin Login - ${APP_NAME}`,
+  description: `Sign in to the ${APP_NAME} admin panel.`,
 };
 
 export default async function AdminLoginPage({
@@ -33,7 +33,7 @@ export default async function AdminLoginPage({
           </div>
           <div className="text-center">
             <h1 className="text-xl font-bold text-slate-950">Admin Portal</h1>
-            <p className="mt-1 text-sm text-slate-500">Devgency School</p>
+            <p className="mt-1 text-sm text-slate-500">{APP_NAME}</p>
           </div>
         </div>
 
@@ -130,7 +130,7 @@ export default async function AdminLoginPage({
         </div>
 
         <p className="mt-6 text-center text-xs text-slate-400">
-          Devgency School &mdash; Admin access only
+          {APP_NAME} &mdash; Admin access only
         </p>
       </div>
     </div>
