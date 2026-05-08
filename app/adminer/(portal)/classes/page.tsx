@@ -22,6 +22,7 @@ export default async function ClassesPage() {
       code: true,
       name: true,
       type: true,
+      live_link: true,
       startDate: true,
       weekdays: true,
       timeStart: true,
@@ -66,7 +67,23 @@ export default async function ClassesPage() {
                 <tr key={item.id} className="hover:bg-slate-50">
                   <td className="whitespace-nowrap px-5 py-4 text-sm">
                     <div className="font-semibold text-slate-950">{item.name}</div>
-                    <div className="text-slate-500">#{item.code}</div>
+                    <div className="flex items-center gap-1.5 text-slate-600">
+                      <span>#{item.code}</span>
+                      {item.live_link && (
+                        <a
+                          href={item.live_link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Join live session"
+                          className="text-slate-400 transition-colors hover:text-emerald-600"
+                        >
+                          <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5" aria-hidden="true">
+                            <path d="M3.25 4A2.25 2.25 0 0 0 1 6.25v7.5A2.25 2.25 0 0 0 3.25 16h8.5A2.25 2.25 0 0 0 14 13.75v-7.5A2.25 2.25 0 0 0 11.75 4h-8.5ZM19 4.75a.75.75 0 0 0-1.28-.53l-3 3a.75.75 0 0 0-.22.53v4.5c0 .199.079.39.22.53l3 3a.75.75 0 0 0 1.28-.53V4.75Z" />
+                          </svg>
+                          <span className="sr-only">Join live session</span>
+                        </a>
+                      )}
+                    </div>
                   </td>
                   <td className="min-w-56 px-5 py-4 text-sm text-slate-700">{item.course.title}</td>
                   <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700">{getClassType(item.type)}</td>
