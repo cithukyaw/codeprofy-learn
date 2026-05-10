@@ -69,7 +69,7 @@ export default async function AdmissionsPage({ searchParams }: AdmissionsPagePro
 
   return (
     <>
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <Title title="Admissions" subtitle={`${admissions.length} registration${admissions.length === 1 ? "" : "s"}`} />
 
         <div className="flex flex-wrap gap-2">

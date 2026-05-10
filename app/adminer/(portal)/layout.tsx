@@ -33,6 +33,15 @@ const menuItems = [
       </svg>
     ),
   },
+  {
+    label: "Students",
+    href: `/${ADMIN_PATH}students`,
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7Z" />
+      </svg>
+    ),
+  },
 ];
 
 export default async function AdminLayout({ children }: LayoutProps) {

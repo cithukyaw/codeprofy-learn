@@ -36,7 +36,7 @@ export default async function ClassesPage() {
 
   return (
     <>
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mb-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <Title title="Classes" subtitle={`${classes.length} class${classes.length === 1 ? "" : "es"}`} />
         <Link
           href={`/${ADMIN_PATH}classes/setup`}
