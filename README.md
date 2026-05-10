@@ -83,9 +83,9 @@ Open [http://localhost:3000](http://localhost:3000) to see the application.
 | `bun dev`               | Start development server with Turbopack  |
 | `bun run build`         | Build for production                     |
 | `bun seed`              | Seed database with initial data          |
-| `bun courses`           | Download/sync course content from GitHub |
-| `bun classes`           | Generate dummy classes                   |
 | `bun admin:credentials` | Create admin credentials                 |
+| `bun courses`           | Download/sync course content from GitHub |
+| `bun data:dummy`        | Generate dummy courses and classes       |
 
 ## Project Structure
 

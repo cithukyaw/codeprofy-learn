@@ -19,3 +19,30 @@ export const isUniqueViolation = (e: unknown): boolean => {
 export const getClassType = (type: string) => {
   return type === "online" ? "Online Class" : "In-person Class"
 }
+
+export const slugify = (value: string): string => {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/[\s]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Returns just the repository name from a full URL or a bare name/path.
+ * Mirrors the client-side helper in CourseSetupForm so the saved value is
+ * always consistent regardless of what the browser submits.
+ */
+export const extractRepoName = (input: string): string => {
+  if (!input) return "";
+  try {
+    const { pathname } = new URL(input);
+    const last = pathname.split("/").filter(Boolean).at(-1);
+    return last ?? input;
+  } catch {
+    const parts = input.split("/").filter(Boolean);
+    return parts.at(-1) ?? input;
+  }
+}

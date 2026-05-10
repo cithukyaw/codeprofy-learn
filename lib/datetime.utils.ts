@@ -38,3 +38,8 @@ export const getWeekdays = (weekdays: number[] | null | undefined): string => {
     .filter(Boolean)
     .join(", ");
 }
+
+export const parseTimeOnly = (hhmm: string): Date => {
+  const normalized = /^\d{2}:\d{2}$/.test(hhmm) ? `${hhmm}:00` : hhmm;
+  return new Date(`1970-01-01T${normalized}`);
+}
