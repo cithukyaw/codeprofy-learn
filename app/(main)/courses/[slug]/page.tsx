@@ -13,8 +13,9 @@ import PlusIcon from "@/app/components/icons/PlusIcon";
 import {Metadata} from "next";
 import ComputerIcon from "@/app/components/icons/ComputerIcon";
 import { APP_NAME } from "@/lib/constants";
+import type { CourseDetailPageProps } from "@/types/courses";
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({ params }: CourseDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   const course = await prisma.course.findFirst({
     where: {
@@ -69,7 +70,7 @@ function displayClassDate(date: Date | string) {
   )
 }
 
-export default async function CourseDetailPage({ params, }: { params: Promise<{ slug: string }> }) {
+export default async function CourseDetailPage({ params }: CourseDetailPageProps) {
   const { slug } = await params;
   const course = await getCourseBySlug(slug);
 

@@ -4,11 +4,12 @@ import {redirect} from "next/navigation";
 import {auth} from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import {generateCode, isUniqueViolation} from "@/lib/utils";
+import type { AdmissionFormState } from "@/types/admissions";
 
 export async function submitAdmission(
-  _prev: { error?: string } | null,
+  _prev: AdmissionFormState | null,
   formData: FormData,
-): Promise<{ error?: string } | null>
+): Promise<AdmissionFormState | null>
 {
   const session = await auth();
   if (!session?.user?.studentId) {

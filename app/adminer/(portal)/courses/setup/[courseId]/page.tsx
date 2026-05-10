@@ -4,13 +4,11 @@ import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { updateCourse } from "../../actions";
 import CourseSetupForm from "../CourseSetupForm";
-import type { CourseData } from "../CourseSetupForm";
 import Title from "@/app/adminer/(portal)/components/Title";
 import { ADMIN_PATH, APP_NAME } from "@/lib/constants";
+import type { CourseData, CourseSetupPageProps } from "@/types/courses";
 
-type PageProps = { params: Promise<{ courseId: string }> };
-
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: CourseSetupPageProps): Promise<Metadata> {
   const { courseId: courseIdParam } = await params;
   const courseId = Number.parseInt(courseIdParam, 10);
 
@@ -30,7 +28,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function CourseEditPage({ params }: PageProps) {
+export default async function CourseEditPage({ params }: CourseSetupPageProps) {
   const { courseId: courseIdParam } = await params;
   const courseId = Number.parseInt(courseIdParam, 10);
 

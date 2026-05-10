@@ -3,15 +3,14 @@ import {notFound} from "next/navigation";
 import type {Metadata} from "next";
 import prisma from "@/lib/prisma";
 import { APP_NAME } from "@/lib/constants";
+import type { AdmissionClassPageProps } from "@/types/admissions";
 
 export const metadata: Metadata = {
   title: `Thank you - ${APP_NAME}`,
   description: "Your class registration was received.",
 };
 
-type PageProps = { params: Promise<{ classId: string }> };
-
-export default async function AdmissionCompletePage({ params }: PageProps) {
+export default async function AdmissionCompletePage({ params }: AdmissionClassPageProps) {
   const { classId: classIdParam } = await params;
   const classId = Number.parseInt(classIdParam, 10);
   if (!Number.isFinite(classId)) {

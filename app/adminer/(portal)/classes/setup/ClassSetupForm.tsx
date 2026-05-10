@@ -2,39 +2,13 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import type { ClassFormState } from "../actions";
 import { ADMIN_PATH, WEEKDAYS } from "@/lib/constants";
+import type { ClassSetupFormProps } from "@/types/classes";
 import { SubmitButton, FieldError, inputClass, FormErrorBanner } from "@/app/adminer/(portal)/components/FormUI";
 
-export type CourseOption = {
-  id: number;
-  title: string;
-};
 
-export type ClassData = {
-  id: number;
-  courseId: number;
-  type: string;
-  code: string;
-  name: string;
-  description: string | null;
-  startDate: string | null;
-  endDate: string | null;
-  weekdays: number[];
-  timeStart: string | null;
-  timeEnd: string | null;
-  price: string;
-  live_link: string | null;
-  active: boolean;
-};
 
-type Props = {
-  courses: CourseOption[];
-  classData?: ClassData;
-  action: (state: ClassFormState, formData: FormData) => Promise<ClassFormState>;
-};
-
-export default function ClassSetupForm({ courses, classData, action }: Props) {
+export default function ClassSetupForm({ courses, classData, action }: ClassSetupFormProps) {
   const [state, formAction] = useActionState(action, {});
   const isEdit = !!classData;
 

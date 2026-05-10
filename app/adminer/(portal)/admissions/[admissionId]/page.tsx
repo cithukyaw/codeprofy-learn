@@ -7,10 +7,9 @@ import prisma from "@/lib/prisma";
 import { updateAdmission } from "../actions";
 import {ADMIN_PATH, ADMISSION_STATUS, APP_NAME} from "@/lib/constants";
 import Title from "@/app/adminer/(portal)/components/Title";
+import type { AdmissionDetailPageProps } from "@/types/admissions";
 
-type PageProps = { params: Promise<{ admissionId: string }> };
-
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: AdmissionDetailPageProps): Promise<Metadata> {
   const { admissionId: admissionIdParam } = await params;
   const admissionId = Number.parseInt(admissionIdParam, 10);
 
@@ -33,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function AdmissionDetailPage({ params }: PageProps) {
+export default async function AdmissionPage({ params }: AdmissionDetailPageProps) {
   const { admissionId: admissionIdParam } = await params;
   const admissionId = Number.parseInt(admissionIdParam, 10);
 

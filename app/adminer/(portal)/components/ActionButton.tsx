@@ -2,11 +2,7 @@
 
 import Link from "next/link";
 import React from "react";
-
-type ActionButtonParam = {
-  caption: string;
-  link: string;
-};
+import type { ActionButtonParam } from "@/types/admin";
 
 export default function ActionButton({ caption, link }: ActionButtonParam) {
   return (

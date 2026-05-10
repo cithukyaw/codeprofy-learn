@@ -1,14 +1,10 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import type { SubmitButtonProps } from "@/types/admin";
+import {FieldErrorProps, FormErrorBannerProps} from "@/types/common";
 
 /* ── Submit button ────────────────────────────────────────────────────────── */
-
-type SubmitButtonProps = {
-  /** The model noun shown in the button label, e.g. "Class" or "Course". */
-  noun: string;
-  isEdit: boolean;
-};
 
 export function SubmitButton({ noun, isEdit }: SubmitButtonProps) {
   const { pending } = useFormStatus();
@@ -47,11 +43,6 @@ export function SubmitButton({ noun, isEdit }: SubmitButtonProps) {
 
 /* ── Field-level error message ───────────────────────────────────────────── */
 
-type FieldErrorProps = {
-  errors?: Record<string, string[]>;
-  field: string;
-};
-
 export function FieldError({ errors, field }: FieldErrorProps) {
   const messages = errors?.[field];
   if (!messages?.length) return null;
@@ -86,7 +77,7 @@ export function inputClass(hasError: boolean): string {
 
 /* ── Top-of-form error banner ────────────────────────────────────────────── */
 
-export function FormErrorBanner({ message }: { message?: string }) {
+export function FormErrorBanner({ message }: FormErrorBannerProps) {
   if (!message) return null;
   return (
     <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">

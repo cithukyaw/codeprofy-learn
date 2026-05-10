@@ -1,12 +1,7 @@
 "use client";
 
 import React from "react";
-
-type TitleParam = {
-  title: string;
-  subtitle?: string;
-  backLink?: React.ReactNode
-};
+import type { TitleParam } from "@/types/admin";
 
 export default function Title({ title, subtitle, backLink }: TitleParam): React.ReactNode {
   return (

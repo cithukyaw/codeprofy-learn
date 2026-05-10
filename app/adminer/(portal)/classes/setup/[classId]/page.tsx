@@ -4,11 +4,9 @@ import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { updateClass } from "../../actions";
 import ClassSetupForm from "../ClassSetupForm";
-import type { ClassData } from "../ClassSetupForm";
 import Title from "@/app/adminer/(portal)/components/Title";
 import { ADMIN_PATH, APP_NAME } from "@/lib/constants";
-
-type PageProps = { params: Promise<{ classId: string }> };
+import type { ClassData, ClassSetupPageProps } from "@/types/classes";
 
 function formatTimeForInput(date: Date | null): string | null {
   if (!date) return null;
@@ -27,7 +25,7 @@ function formatDateForInput(date: Date | null): string | null {
 
 export async function generateMetadata({
   params,
-}: PageProps): Promise<Metadata> {
+}: ClassSetupPageProps): Promise<Metadata> {
   const { classId: classIdParam } = await params;
   const classId = Number.parseInt(classIdParam, 10);
 
@@ -47,7 +45,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function ClassEditPage({ params }: PageProps) {
+export default async function ClassEditPage({ params }: ClassSetupPageProps) {
   const { classId: classIdParam } = await params;
   const classId = Number.parseInt(classIdParam, 10);
 

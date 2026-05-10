@@ -3,13 +3,8 @@
 import { useEffect, useRef } from "react";
 import Quill from "quill";
 import DOMPurify from "dompurify";
+import type { QuillEditorProps } from "@/types/courses";
 import "quill/dist/quill.snow.css";
-
-type Props = {
-  value: string;
-  onChange: (html: string) => void;
-  hasError?: boolean;
-};
 
 const TOOLBAR_OPTIONS = [
   [{ header: [1, 2, 3, false] }],
@@ -20,7 +15,7 @@ const TOOLBAR_OPTIONS = [
   ["clean"],
 ];
 
-export default function QuillEditor({ value, onChange, hasError }: Props) {
+export default function QuillEditor({ value, onChange, hasError }: QuillEditorProps) {
   // Ref points to the OUTER wrapper — not the element Quill modifies.
   const wrapperRef  = useRef<HTMLDivElement>(null);
   const quillRef    = useRef<Quill | null>(null);

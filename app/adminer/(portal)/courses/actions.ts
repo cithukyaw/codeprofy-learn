@@ -4,12 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
 import { ADMIN_PATH } from "@/lib/constants";
-import {extractRepoName} from "@/lib/utils";
-
-export type CourseFormState = {
-  errors?: Record<string, string[]>;
-  message?: string;
-};
+import { extractRepoName } from "@/lib/utils";
+import type { CourseFormState } from "@/types/courses";
 
 function parseFormData(formData: FormData) {
   const title       = String(formData.get("title")  ?? "").trim();

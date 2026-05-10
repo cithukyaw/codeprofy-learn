@@ -2,15 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React from "react";
+import type { SidebarNavProps } from "@/types/admin";
 
-type MenuItem = {
-  label: string;
-  href: string;
-  icon: React.ReactNode;
-};
-
-export default function SidebarNav({ menuItems }: { menuItems: MenuItem[] }) {
+export default function SidebarNav({ menuItems }: SidebarNavProps) {
   const pathname = usePathname();
 
   return (

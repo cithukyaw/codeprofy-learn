@@ -14,10 +14,7 @@ export const UPCOMING_CLASS: { LIMIT: number; DAYS: number } = {
   DAYS: 7
 }
 
-export type Weekday = {
-  value: number;
-  label: string;
-};
+import type { Weekday } from "@/types/common";
 
 export const WEEKDAYS: Weekday[] = [
   { value: 0, label: "Sunday" },

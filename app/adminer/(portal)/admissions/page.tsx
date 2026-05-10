@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import {ADMIN_PATH, ADMISSION_STATUS, APP_NAME} from "@/lib/constants";
 import Title from "@/app/adminer/(portal)/components/Title";
 import ActionButton from "@/app/adminer/(portal)/components/ActionButton";
+import type { AdmissionsPageProps, AdmissionStatusFilter } from "@/types/admissions";
 
 export const metadata: Metadata = {
   title: `Admissions - ${APP_NAME} Admin`,
@@ -18,13 +19,10 @@ const filters = [
   ADMISSION_STATUS.ALL
 ] as const;
 
-type StatusFilter = (typeof filters)[number];
-type PageProps = {
-  searchParams: Promise<{ status?: string }>;
-};
+
 
 function normalizeStatus(value: string | undefined): AdmissionStatus {
-  if (filters.includes(value as StatusFilter)) return value as AdmissionStatus;
+  if (filters.includes(value as AdmissionStatusFilter)) return value as AdmissionStatus;
   return ADMISSION_STATUS.PENDING;
 }
 
@@ -34,7 +32,7 @@ function statusBadgeClass(status: AdmissionStatus) {
   return "bg-amber-50 text-amber-700 ring-amber-200";
 }
 
-export default async function AdmissionsPage({ searchParams }: PageProps) {
+export default async function AdmissionsPage({ searchParams }: AdmissionsPageProps) {
   const { status: statusParam } = await searchParams;
   const status = normalizeStatus(statusParam);
 

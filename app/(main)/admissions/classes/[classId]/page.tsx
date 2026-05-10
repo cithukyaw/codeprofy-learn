@@ -12,12 +12,11 @@ import DollarIcon from "@/app/components/icons/DollarIcon";
 import AdmissionForm from "./AdmissionForm";
 import ComputerIcon from "@/app/components/icons/ComputerIcon";
 import { APP_NAME } from "@/lib/constants";
-
-type PageProps = { params: Promise<{ classId: string }> };
+import type { AdmissionClassPageProps } from "@/types/admissions";
 
 export async function generateMetadata({
   params,
-}: PageProps): Promise<Metadata> {
+}: AdmissionClassPageProps): Promise<Metadata> {
   const { classId: classIdParam } = await params;
   const classId = Number.parseInt(classIdParam, 10);
   if (!Number.isFinite(classId)) {
@@ -39,7 +38,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function AdmissionClassPage({ params }: PageProps) {
+export default async function ClassAdmissionPage({ params }: AdmissionClassPageProps) {
   const { classId: classIdParam } = await params;
   const classId = Number.parseInt(classIdParam, 10);
   if (!Number.isFinite(classId)) {

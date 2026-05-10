@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { adminAuth, adminSignOut } from "@/lib/admin-auth";
 import { ADMIN_PATH } from "@/lib/constants";
 import SidebarNav from "./SidebarNav";
+import type { LayoutProps } from "@/types/common";
 
 const menuItems = [
   {
@@ -34,11 +35,7 @@ const menuItems = [
   },
 ];
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function AdminLayout({ children }: LayoutProps) {
   const session = await adminAuth();
 
   if (!session?.user) {

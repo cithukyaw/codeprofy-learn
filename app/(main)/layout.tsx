@@ -1,11 +1,8 @@
 import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
+import type { LayoutProps } from "@/types/common";
 
-export default function MainLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function MainLayout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100">
       {/* Ambient background blobs */}

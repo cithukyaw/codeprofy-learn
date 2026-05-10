@@ -3,8 +3,8 @@
 import { useActionState, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import type { CourseFormState } from "../actions";
 import { ADMIN_PATH } from "@/lib/constants";
+import type { CourseSetupFormProps } from "@/types/courses";
 import { SubmitButton, FieldError, inputClass, FormErrorBanner } from "@/app/adminer/(portal)/components/FormUI";
 import {extractRepoName, slugify} from "@/lib/utils";
 
@@ -16,26 +16,11 @@ const QuillEditor = dynamic(() => import("./QuillEditor"), {
   ),
 });
 
-export type CourseData = {
-  id: number;
-  title: string;
-  slug: string | null;
-  description: string | null;
-  outline: string | null;
-  duration: string | null;
-  price: string | null;
-  repo: string | null;
-  active: boolean;
-};
 
-type Props = {
-  courseData?: CourseData;
-  action: (state: CourseFormState, formData: FormData) => Promise<CourseFormState>;
-};
 
 /* ── Main form ────────────────────────────────────────────────────────────── */
 
-export default function CourseSetupForm({ courseData, action }: Props) {
+export default function CourseSetupForm({ courseData, action }: CourseSetupFormProps) {
   const [state, formAction] = useActionState(action, {});
   const isEdit = !!courseData;
 

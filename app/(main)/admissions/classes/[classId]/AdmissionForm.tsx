@@ -2,12 +2,7 @@
 
 import {useActionState} from "react";
 import {submitAdmission} from "./actions";
-
-type AdmissionFormProps = {
-  classId: number;
-  defaultEmail?: string | null;
-  defaultFullName?: string | null;
-};
+import type { AdmissionFormProps } from "@/types/admissions";
 
 export default function AdmissionForm({
   classId,

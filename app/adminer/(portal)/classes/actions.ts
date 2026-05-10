@@ -6,11 +6,7 @@ import prisma from "@/lib/prisma";
 import type { ClassType } from "@/generated/prisma/enums";
 import { ADMIN_PATH } from "@/lib/constants";
 import { isUniqueViolation } from "@/lib/utils";
-
-export type ClassFormState = {
-  errors?: Record<string, string[]>;
-  message?: string;
-};
+import type { ClassFormState } from "@/types/classes";
 
 const CLASS_TYPES = ["online", "offline"] as const;
 

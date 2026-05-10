@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/lib/auth";
+import type { LayoutProps } from "@/types/common";
 
 const menuItems = [
   {
@@ -34,11 +35,7 @@ const menuItems = [
   },
 ];
 
-export default async function StudentLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function StudentLayout({ children }: LayoutProps) {
   const session = await auth();
 
   if (!session?.user) {
