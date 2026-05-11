@@ -42,6 +42,7 @@ export default async function AdmissionsPage({ searchParams }: AdmissionsPagePro
     orderBy: { registeredAt: "desc" },
     select: {
       id: true,
+      code: true,
       status: true,
       registeredAt: true,
       student: {
@@ -49,6 +50,7 @@ export default async function AdmissionsPage({ searchParams }: AdmissionsPagePro
           code: true,
           name: true,
           email: true,
+          phone: true,
         },
       },
       class: {
@@ -95,8 +97,8 @@ export default async function AdmissionsPage({ searchParams }: AdmissionsPagePro
           <table className="min-w-full divide-y divide-slate-200">
             <thead className="bg-slate-50">
               <tr>
+                <th className="px-5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Admission Code</th>
                 <th className="px-5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Student</th>
-                <th className="px-5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Student ID</th>
                 <th className="px-5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Email</th>
                 <th className="px-5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Course</th>
                 <th className="px-5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">Class</th>
@@ -108,13 +110,15 @@ export default async function AdmissionsPage({ searchParams }: AdmissionsPagePro
               {admissions.map((admission) => (
                 <tr key={admission.id} className="hover:bg-slate-50">
                   <td className="whitespace-nowrap px-5 py-4 text-sm font-semibold text-slate-950">
-                    {admission.student.name ?? "Unnamed student"}
+                    {admission.code}
+                  </td>
+                  <td className="whitespace-nowrap px-5 py-4 text-sm font-semibold text-slate-950">
+                    <div>{admission.student.name ?? "Unnamed student"}</div>
+                    <div className="text-slate-500">ID: {admission.student.code}</div>
                   </td>
                   <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-600">
-                    {admission.student.code}
-                  </td>
-                  <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-600">
-                    {admission.student.email ?? "-"}
+                    <div>{admission.student.email}</div>
+                    <div>{admission.student.phone}</div>
                   </td>
                   <td className="min-w-56 px-5 py-4 text-sm text-slate-700">
                     {admission.class.course.title}
@@ -135,7 +139,7 @@ export default async function AdmissionsPage({ searchParams }: AdmissionsPagePro
               ))}
               {admissions.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-5 py-16 text-center">
+                  <td colSpan={8} className="px-5 py-16 text-center">
                     <p className="text-sm font-semibold text-slate-950">No registrations found</p>
                     <p className="mt-1 text-sm text-slate-500">Try changing the status filter.</p>
                   </td>

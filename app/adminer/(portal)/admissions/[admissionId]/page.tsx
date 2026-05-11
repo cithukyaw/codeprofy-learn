@@ -71,6 +71,20 @@ export default async function AdmissionPage({ params }: AdmissionDetailPageProps
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_460px]">
         <div className="space-y-6">
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-lg font-bold text-slate-950">Admission</h2>
+            <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">Admission Code</dt>
+                <dd className="mt-1 text-sm font-semibold text-slate-950">{admission.code}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">Registered At</dt>
+                <dd className="mt-1 text-sm text-slate-700">{formatDate(admission.registeredAt)}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <h2 className="text-lg font-bold text-slate-950">Student</h2>
             <dl className="mt-5 grid gap-4 sm:grid-cols-2">
               <div>

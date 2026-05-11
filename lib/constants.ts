@@ -9,12 +9,20 @@ export enum ADMISSION_STATUS {
   ALL       = 'all'
 }
 
+export enum PAYMENT_STATUS {
+  PENDING   = 'pending',
+  COMPLETED = 'completed',
+  REFUNDED  = 'refunded',
+  CANCELLED = 'cancelled',
+  ALL       = 'all'
+}
+
 export const UPCOMING_CLASS: { LIMIT: number; DAYS: number } = {
   LIMIT: 2,
   DAYS: 7
 }
 
-import type { Weekday } from "@/types/common";
+import type {PaymentMethod, Weekday} from "@/types/common";
 
 export const WEEKDAYS: Weekday[] = [
   { value: 0, label: "Sunday" },
@@ -24,4 +32,15 @@ export const WEEKDAYS: Weekday[] = [
   { value: 4, label: "Thursday" },
   { value: 5, label: "Friday" },
   { value: 6, label: "Saturday" },
+];
+
+export const PAYMENT_METHODS: PaymentMethod[] = [
+  { value: 'kpay', label: "KBZPay" },
+  { value: 'wavepay', label: "WavePay" },
+  { value: 'ayapay', label: "AYA PAY" },
+  { value: 'cbpay', label: "CB Pay" },
+  { value: 'ayabank', label: "AYA BANK (Normal)" },
+  { value: 'ayabank_cp', label: "AYA BANK (Corporate)" },
+  { value: 'cbbank', label: "CB BANK" },
+  { value: 'cash', label: "Cash" },
 ];

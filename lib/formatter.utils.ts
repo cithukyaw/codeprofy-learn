@@ -1,3 +1,5 @@
+import { PAYMENT_METHODS } from "@/lib/constants";
+
 /** Prisma `@db.Time()` fields are `Date` (epoch date + clock time). Avoid string concat with Date — it yields Invalid Date. */
 export const formatClassTime = (value: Date | string): string => {
   if (value instanceof Date) {
@@ -46,6 +48,21 @@ export const formatDate = (dt: Date | string) => {
   })
 };
 
+export const formatDateTime = (dt: Date | string) => {
+  return new Date(dt).toLocaleString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+};
+
 export const formatPrice = (price: bigint) => {
   return `${price.toLocaleString()} MMK`
+};
+
+export const formatPaymentMethod = (method: string): string => {
+  const paymentMethod = PAYMENT_METHODS.find((pm) => pm.value === method);
+  return paymentMethod?.label || method;
 };
