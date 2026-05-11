@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { formatDate, formatPrice, formatTimeRange } from "@/lib/formatter.utils";
 import { getClassType } from "@/lib/utils";
 import prisma from "@/lib/prisma";
-import { updateAdmission } from "../actions";
+import { updateAdmission, requestPayment } from "../actions";
 import {ADMIN_PATH, ADMISSION_STATUS, APP_NAME} from "@/lib/constants";
 import Title from "@/app/adminer/(portal)/components/Title";
 import type { AdmissionDetailPageProps } from "@/types/admissions";
@@ -159,45 +159,58 @@ export default async function AdmissionPage({ params }: AdmissionDetailPageProps
           </section>
         </div>
 
-        <aside className="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="text-lg font-bold text-slate-950">Review</h2>
-          <form action={updateAdmission} className="mt-5 space-y-5">
-            <input type="hidden" name="admissionId" value={admission.id} />
-            <div>
-              <label htmlFor="status" className="text-sm font-semibold text-slate-700">
-                Status
-              </label>
-              <select
-                id="status"
-                name="status"
-                defaultValue={admission.status}
-                className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold capitalize text-slate-950 outline-none transition-colors focus:border-slate-950"
+        <div className="space-y-6">
+          <aside className="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-lg font-bold text-slate-950">Review</h2>
+            <form action={updateAdmission} className="mt-5 space-y-5">
+              <input type="hidden" name="admissionId" value={admission.id} />
+              <div>
+                <label htmlFor="status" className="text-sm font-semibold text-slate-700">
+                  Status
+                </label>
+                <select
+                  id="status"
+                  name="status"
+                  defaultValue={admission.status}
+                  className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold capitalize text-slate-950 outline-none transition-colors focus:border-slate-950"
+                >
+                  <option value={ADMISSION_STATUS.PENDING}>Pending</option>
+                  <option value={ADMISSION_STATUS.APPROVED}>Approved</option>
+                  <option value={ADMISSION_STATUS.CANCELLED}>Cancelled</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="remarks" className="text-sm font-semibold text-slate-700">
+                  Remarks
+                </label>
+                <textarea
+                  id="remarks"
+                  name="remarks"
+                  defaultValue={admission.remarks ?? ""}
+                  rows={6}
+                  className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-950 outline-none transition-colors focus:border-slate-950"
+                />
+              </div>
+              <button
+                type="submit"
+                className="inline-flex w-full items-center justify-center rounded-lg bg-slate-950 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-slate-800"
               >
-                <option value={ADMISSION_STATUS.PENDING}>Pending</option>
-                <option value={ADMISSION_STATUS.APPROVED}>Approved</option>
-                <option value={ADMISSION_STATUS.CANCELLED}>Cancelled</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="remarks" className="text-sm font-semibold text-slate-700">
-                Remarks
-              </label>
-              <textarea
-                id="remarks"
-                name="remarks"
-                defaultValue={admission.remarks ?? ""}
-                rows={6}
-                className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-950 outline-none transition-colors focus:border-slate-950"
-              />
-            </div>
-            <button
-              type="submit"
-              className="inline-flex w-full items-center justify-center rounded-lg bg-slate-950 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-slate-800"
-            >
-              Update
-            </button>
-          </form>
-        </aside>
+                Update
+              </button>
+            </form>
+          </aside>
+          {!admission.paymentRequest && (
+            <form action={requestPayment}>
+              <input type="hidden" name="admissionId" value={admission.id} />
+              <button
+                type="submit"
+                className="inline-flex w-full items-center justify-center rounded-lg bg-red-700 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-red-600"
+              >
+                Request Payment
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </>
   );

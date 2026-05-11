@@ -44,6 +44,7 @@ export default async function AdmissionsPage({ searchParams }: AdmissionsPagePro
       id: true,
       code: true,
       status: true,
+      paymentRequest: true,
       registeredAt: true,
       student: {
         select: {
@@ -131,6 +132,13 @@ export default async function AdmissionsPage({ searchParams }: AdmissionsPagePro
                     <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold capitalize ring-1 ring-inset ${statusBadgeClass(admission.status)}`}>
                       {admission.status}
                     </span>
+                    {admission.paymentRequest && (
+                      <div>
+                        <span className="mt-1 inline-flex rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white ring-1 ring-inset ring-red-600">
+                          Payment Requested
+                        </span>
+                      </div>
+                    )}
                   </td>
                   <td className="whitespace-nowrap px-5 py-4 text-right text-sm">
                     <ActionButton caption="View" link={`/${ADMIN_PATH}admissions/${admission.id}`} />

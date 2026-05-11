@@ -56,3 +56,23 @@ export async function updateAdmission(formData: FormData) {
 
   redirect(`/${ADMIN_PATH}admissions?status=${status}`);
 }
+
+export async function requestPayment(formData: FormData) {
+  const admissionId = Number.parseInt(String(formData.get("admissionId") ?? ""), 10);
+
+  if (!Number.isFinite(admissionId)) {
+    notFound();
+  }
+
+  const admission = await prisma.admission.update({
+    where: { id: admissionId },
+    data: {
+      paymentRequest: true,
+    },
+  });
+
+  revalidatePath(`/${ADMIN_PATH}admissions`);
+  revalidatePath(`/${ADMIN_PATH}admissions/${admissionId}`);
+
+  redirect(`/${ADMIN_PATH}admissions?status=${admission.status}`);
+}
