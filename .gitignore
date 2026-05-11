@@ -50,3 +50,6 @@ next-env.d.ts
 app/generated
 
 /courses
+
+/public/qr/*
+!/public/qr/.gitkeep

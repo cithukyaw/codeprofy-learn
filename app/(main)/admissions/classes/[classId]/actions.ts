@@ -56,6 +56,7 @@ export async function submitAdmission(
           studentId: session.user.studentId,
           classId,
           code: generateCode(),
+          paymentRequest: true,
         },
       }),
     ]);

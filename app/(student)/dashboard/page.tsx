@@ -3,7 +3,7 @@ import {redirect} from "next/navigation";
 import type {Metadata} from "next";
 import prisma from "@/lib/prisma";
 import {auth} from "@/lib/auth";
-import {formatDate, formatTimeRange} from "@/lib/formatter.utils";
+import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
 import {getOccurrenceStart} from "@/lib/datetime.utils";
 import {getWeekdays} from "@/lib/datetime.utils";
 import CalendarCard from "./CalendarCard";
@@ -14,6 +14,42 @@ export const metadata: Metadata = {
   title: `Dashboard - ${APP_NAME}`,
   description: "Student dashboard for courses, upcoming classes, and calendar.",
 };
+
+async function getPaymentRequiredAdmissions(studentId: number) {
+  return prisma.admission.findMany({
+    where: {
+      studentId,
+      deletedAt: null,
+      paymentRequest: true,
+      class: {
+        active: true,
+        deletedAt: null,
+        course: {
+          active: true,
+          deletedAt: null,
+        },
+      },
+    },
+    orderBy: { registeredAt: "desc" },
+    select: {
+      id: true,
+      registeredAt: true,
+      class: {
+        select: {
+          id: true,
+          name: true,
+          price: true,
+          course: {
+            select: {
+              title: true,
+              slug: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}
 
 async function getStudentCourses(studentId: number) {
   return prisma.admission.findMany({
@@ -146,7 +182,8 @@ export default async function DashboardPage() {
     redirect("/login?callbackUrl=/dashboard");
   }
 
-  const [admissions, upcomingClasses] = await Promise.all([
+  const [paymentRequiredAdmissions, admissions, upcomingClasses] = await Promise.all([
+    getPaymentRequiredAdmissions(session.user.studentId),
     getStudentCourses(session.user.studentId),
     getUpcomingClasses(session.user.studentId),
   ]);
@@ -174,6 +211,58 @@ export default async function DashboardPage() {
             Home
           </Link>
         </div>
+
+        <section className="mb-6 rounded-2xl border border-amber-400/20 bg-amber-500/10 p-5 shadow-2xl shadow-black/20 sm:p-6">
+          <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-white">Payment Required</h2>
+              <p className="mt-1 text-sm text-amber-100/80">
+                {paymentRequiredAdmissions.length} pending admission{paymentRequiredAdmissions.length === 1 ? "" : "s"} awaiting payment
+              </p>
+            </div>
+          </div>
+
+          {paymentRequiredAdmissions.length > 0 ? (
+            <div>
+              {paymentRequiredAdmissions.map((admission) => (
+                <article
+                  key={admission.id}
+                  className="flex flex-col gap-4 rounded-xl border border-amber-400/20 bg-slate-900/70 p-5 md:flex-row md:items-center md:justify-between"
+                >
+                  <div className="min-w-0">
+                    <p className="text-lg font-bold text-white">
+                      {admission.class.course.title}
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-amber-200">
+                      {admission.class.name}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-3 text-sm text-slate-300">
+                      <span className="rounded-full bg-white/5 px-3 py-1">
+                        Amount: {formatPrice(admission.class.price)}
+                      </span>
+                      <span className="rounded-full bg-white/5 px-3 py-1">
+                        Registered: {formatDate(admission.registeredAt)}
+                      </span>
+                    </div>
+                  </div>
+                  <Link
+                    href={`/payments/admissions/${admission.id}`}
+                    className="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition-colors hover:bg-amber-300"
+                  >
+                    Make Payment
+                  </Link>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-amber-400/20 bg-slate-900/40 px-5 py-8 text-center">
+              <p className="text-base font-semibold text-white">No payments required</p>
+              <p className="mt-2 text-sm text-slate-400">
+                Pending admissions that need payment will appear here.
+              </p>
+            </div>
+          )}
+        </section>
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <div className="space-y-6">

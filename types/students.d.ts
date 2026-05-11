@@ -1,6 +1,10 @@
 export type StudentFormState = {
   errors?: Record<string, string[]>;
   message?: string;
+  values?: {
+    method?: string;
+    remarks?: string;
+  };
 };
 
 export type StudentData = {
@@ -19,4 +23,17 @@ export type StudentSetupFormProps = {
 
 export type StudentSetupPageProps = {
   params: Promise<{ studentId: string }>;
+};
+
+export type PaymentPageProps = {
+  params: Promise<{ admissionId: string }>;
+};
+
+export type StudentPaymentFormProps = {
+  action: (state: StudentFormState, formData: FormData) => Promise<StudentFormState>;
+  admissionId: number;
+  amount: bigint;
+  paymentMethods: { value: string; label: string }[];
+  accountInfo: Record<string, string>;
+  qrCodes: Record<string, string>;
 };

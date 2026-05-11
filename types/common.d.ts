@@ -11,6 +11,11 @@ export type Weekday = {
   label: string;
 };
 
+export type PaymentMethod = {
+  value: string;
+  label: string;
+};
+
 export type FieldErrorProps = {
   errors?: Record<string, string[]>;
   field: string;

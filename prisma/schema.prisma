@@ -21,6 +21,13 @@ enum AdmissionStatus {
   cancelled
 }
 
+enum PaymentStatus {
+  pending
+  completed
+  refunded
+  cancelled
+}
+
 enum ClassType {
   online
   offline
@@ -149,21 +156,40 @@ model Student {
 }
 
 model Admission {
-  id           Int             @id @default(autoincrement())
-  studentId    Int             @map("student_id")
-  classId      Int             @map("class_id")
-  code         String          @unique @db.VarChar(10)
-  status       AdmissionStatus @default(pending)
-  remarks      String?
-  paidAt       DateTime?       @map("paid_at")
-  registeredAt DateTime        @default(now()) @map("registered_at")
-  createdAt    DateTime        @default(now()) @map("created_at")
-  updatedAt    DateTime?       @updatedAt @map("updated_at")
-  deletedAt    DateTime?       @map("deleted_at")
+  id             Int             @id @default(autoincrement())
+  studentId      Int             @map("student_id")
+  classId        Int             @map("class_id")
+  code           String          @unique @db.VarChar(10)
+  status         AdmissionStatus @default(pending)
+  remarks        String?
+  paymentRequest Boolean         @default(false) @map("payment_request")
+  registeredAt   DateTime        @default(now()) @map("registered_at")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime?       @updatedAt @map("updated_at")
+  deletedAt      DateTime?       @map("deleted_at")
 
-  class   Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
-  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class    Class     @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student  Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  payments Payment[]
 
   @@unique([studentId, classId])
   @@map("admissions")
+}
+
+model Payment {
+  id          Int           @id @default(autoincrement())
+  admissionId Int?          @map("admission_id")
+  amount      BigInt
+  method      String        @db.VarChar(50)
+  receipt     String?       @db.VarChar(255)
+  status      PaymentStatus @default(pending)
+  remarks     String?
+  adminNotes  String?       @map("admin_notes")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime?     @updatedAt @map("updated_at")
+  deletedAt   DateTime?     @map("deleted_at")
+
+  admission Admission? @relation(fields: [admissionId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
 }
