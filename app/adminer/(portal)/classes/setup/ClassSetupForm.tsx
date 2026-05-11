@@ -6,8 +6,6 @@ import { ADMIN_PATH, WEEKDAYS } from "@/lib/constants";
 import type { ClassSetupFormProps } from "@/types/classes";
 import { SubmitButton, FieldError, inputClass, FormErrorBanner } from "@/app/adminer/(portal)/components/FormUI";
 
-
-
 export default function ClassSetupForm({ courses, classData, action }: ClassSetupFormProps) {
   const [state, formAction] = useActionState(action, {});
   const isEdit = !!classData;
@@ -18,9 +16,7 @@ export default function ClassSetupForm({ courses, classData, action }: ClassSetu
   const [type, setType] = useState(classData?.type ?? "");
   const [code, setCode] = useState(classData?.code ?? "");
   const [name, setName] = useState(classData?.name ?? "");
-  const [description, setDescription] = useState(
-    classData?.description ?? ""
-  );
+  const [description, setDescription] = useState(classData?.description ?? "");
   const [startDate, setStartDate] = useState(classData?.startDate ?? "");
   const [endDate, setEndDate] = useState(classData?.endDate ?? "");
   const [weekdays, setWeekdays] = useState<number[]>(

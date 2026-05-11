@@ -19,8 +19,6 @@ const filters = [
   ADMISSION_STATUS.ALL
 ] as const;
 
-
-
 function normalizeStatus(value: string | undefined): AdmissionStatus {
   if (filters.includes(value as AdmissionStatusFilter)) return value as AdmissionStatus;
   return ADMISSION_STATUS.PENDING;

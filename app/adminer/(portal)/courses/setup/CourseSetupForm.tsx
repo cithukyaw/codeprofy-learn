@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState, useState, useCallback } from "react";
+import {useActionState, useCallback, useState} from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ADMIN_PATH } from "@/lib/constants";
-import type { CourseSetupFormProps } from "@/types/courses";
-import { SubmitButton, FieldError, inputClass, FormErrorBanner } from "@/app/adminer/(portal)/components/FormUI";
+import {ADMIN_PATH} from "@/lib/constants";
+import type {CourseSetupFormProps} from "@/types/courses";
+import {FieldError, FormErrorBanner, inputClass, SubmitButton} from "@/app/adminer/(portal)/components/FormUI";
 import {extractRepoName, slugify} from "@/lib/utils";
 
 // Quill must run client-side only — SSR is disabled
@@ -15,8 +15,6 @@ const QuillEditor = dynamic(() => import("./QuillEditor"), {
     <div className="h-64 w-full animate-pulse rounded-lg border border-slate-200 bg-slate-50" />
   ),
 });
-
-
 
 /* ── Main form ────────────────────────────────────────────────────────────── */
 
