@@ -49,7 +49,8 @@ next-env.d.ts
 /app/generated/prisma
 app/generated
 
-/courses
+/courses/*
+!/courses/.gitkeep
 
 /public/qr/*
 !/public/qr/.gitkeep
