@@ -19,11 +19,16 @@ import bcrypt from "bcryptjs";
 
 // ── Parse CLI arguments ──────────────────────────────────────────────────────
 function parseArgs(): { email?: string; password?: string } {
-  const args   = process.argv.slice(2);
+  const args = process.argv.slice(2);
   const result: { email?: string; password?: string } = {};
 
+  // Check environment variables first
+  if (process.env.ADMIN_EMAIL) result.email = process.env.ADMIN_EMAIL;
+  if (process.env.ADMIN_PASSWORD) result.password = process.env.ADMIN_PASSWORD;
+
+  // CLI arguments override environment variables
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--email"    && args[i + 1]) result.email    = args[++i];
+    if (args[i] === "--email" && args[i + 1]) result.email = args[++i];
     if (args[i] === "--password" && args[i + 1]) result.password = args[++i];
   }
 
