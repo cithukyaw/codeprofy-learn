@@ -1,4 +1,4 @@
-export const APP_NAME: string = 'DevBanco Learn';
+export const APP_NAME: string = 'CodeProfy Learn';
 
 export const ADMIN_PATH: string = 'adminer/';
 

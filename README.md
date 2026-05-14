@@ -1,4 +1,4 @@
-# DevBanco Learn
+# CodeProfy Learn
 
 A modern learning management platform built with Next.js for managing courses, classes, and student admissions.
 
