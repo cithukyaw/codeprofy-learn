@@ -22,7 +22,7 @@
     "@vercel/blob": "^2.3.3",
     "adm-zip": "^0.5.17",
     "bcryptjs": "^3.0.3",
-    "dompurify": "^3.4.2",
+    "dompurify": "^3.4.3",
     "dotenv": "^17.4.2",
     "next": "^16.2.6",
     "next-auth": "^5.0.0-beta.31",
@@ -38,16 +38,16 @@
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.2.4",
+    "@tailwindcss/postcss": "^4.3.0",
     "@types/bcryptjs": "^3.0.0",
-    "@types/node": "^20.19.40",
+    "@types/node": "^20.19.41",
     "@types/pg": "^8.20.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "eslint": "^9.39.4",
     "eslint-config-next": "16.1.1",
     "prisma": "^7.8.0",
-    "tailwindcss": "^4.2.4",
+    "tailwindcss": "^4.3.0",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   },
