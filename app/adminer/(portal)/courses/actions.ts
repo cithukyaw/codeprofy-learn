@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
 import { ADMIN_PATH } from "@/lib/constants";
 import { extractRepoName } from "@/lib/utils";
-import type { CourseFormState } from "@/types/courses";
+import { syncAllCourseContents } from "@/lib/course-sync";
+import type { CourseFormState, CourseSyncState } from "@/types/courses";
 
 function parseFormData(formData: FormData) {
   const title       = String(formData.get("title")  ?? "").trim();
@@ -124,4 +125,22 @@ export async function updateCourse(
   revalidatePath(`/${ADMIN_PATH}courses/setup/${courseId}`);
 
   redirect(`/${ADMIN_PATH}courses`);
+}
+
+export async function syncCourseContents(
+  _: CourseSyncState | null
+): Promise<CourseSyncState> {
+  try {
+    const { synced } = await syncAllCourseContents();
+    return {
+      message: `Successfully synced ${synced} course${synced === 1 ? "" : "s"}.`,
+    };
+  } catch (err) {
+    return {
+      error:
+        err instanceof Error
+          ? err.message
+          : "Failed to sync course contents.",
+    };
+  }
 }

@@ -3,6 +3,11 @@ export type CourseFormState = {
   message?: string;
 };
 
+export type CourseSyncState = {
+  message?: string;
+  error?: string;
+};
+
 export type CourseData = {
   id: number;
   title: string;

@@ -11,7 +11,7 @@
     "migrate:deploy": "prisma migrate deploy && prisma generate",
     "admin:credentials": "bun scripts/update-admin-credentials.ts",
     "courses": "bun scripts/course-downloader.ts",
-    "deploy:prepare": "bun run migrate:deploy && bun run seed && bun run admin:credentials && bun run courses",
+    "deploy:prepare": "bun run migrate:deploy && bun run seed && bun run admin:credentials",
     "vercel:build": "bun run deploy:prepare && bun run build",
     "render:build": "bun install && bun run deploy:prepare && bun run build",
     "data:dummy": "bun scripts/data-generator.ts"

@@ -5,6 +5,7 @@ import { formatPrice } from "@/lib/formatter.utils";
 import Title from "@/app/adminer/(portal)/components/Title";
 import ActionButton from "@/app/adminer/(portal)/components/ActionButton";
 import PlusIcon from "@/app/components/icons/PlusIcon";
+import SyncCourseContentsButton from "@/app/adminer/(portal)/courses/SyncCourseContentsButton";
 import LinkIcon from "@/app/components/icons/LinkIcon";
 import { ADMIN_PATH, APP_NAME } from "@/lib/constants";
 
@@ -34,13 +35,16 @@ export default async function CoursesPage() {
           title="Courses"
           subtitle={`${courses.length} course${courses.length === 1 ? "" : "s"}`}
         />
-        <Link
-          href={`/${ADMIN_PATH}courses/setup`}
-          className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-green-800 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-green-700"
-        >
-          <PlusIcon />
-          New Course
-        </Link>
+        <div className="flex shrink-0 flex-wrap items-start justify-end gap-2">
+          <SyncCourseContentsButton />
+          <Link
+            href={`/${ADMIN_PATH}courses/setup`}
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-green-800 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-green-700"
+          >
+            <PlusIcon />
+            New Course
+          </Link>
+        </div>
       </div>
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
