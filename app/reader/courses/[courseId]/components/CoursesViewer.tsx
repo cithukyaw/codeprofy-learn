@@ -6,16 +6,10 @@ import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeSlug from 'rehype-slug';
 import TableOfContents from './TableOfContents';
-
-interface MarkdownFile {
-  path: string;
-  content: string;
-  title: string;
-  relativePath: string;
-}
+import type { CourseMarkdownFile } from '@/lib/course-storage';
 
 interface CoursesViewerProps {
-  files: MarkdownFile[];
+  files: CourseMarkdownFile[];
   courseId: string;
 }
 
@@ -63,7 +57,7 @@ export default function CoursesViewer({ files, courseId }: CoursesViewerProps) {
     file.title.toLowerCase() === 'readme'
   ) || files[0] || null;
 
-  const [selectedFile, setSelectedFile] = useState<MarkdownFile | null>(defaultFile);
+  const [selectedFile, setSelectedFile] = useState<CourseMarkdownFile | null>(defaultFile);
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedDirs, setExpandedDirs] = useState<Set<string>>(new Set());
 
@@ -91,7 +85,7 @@ export default function CoursesViewer({ files, courseId }: CoursesViewerProps) {
     }
     acc[dir].push(file);
     return acc;
-  }, {} as Record<string, MarkdownFile[]>);
+  }, {} as Record<string, CourseMarkdownFile[]>);
 
   // Toggle directory expansion and open README if available
   const toggleDirectory = (dir: string) => {
@@ -117,7 +111,7 @@ export default function CoursesViewer({ files, courseId }: CoursesViewerProps) {
   };
 
   // Handle file selection and close sidebar on mobile
-  const handleFileSelect = (file: MarkdownFile) => {
+  const handleFileSelect = (file: CourseMarkdownFile) => {
     setSelectedFile(file);
     // Close sidebar on mobile after selecting a file
     if (window.innerWidth < 768) {

@@ -1,9 +1,8 @@
 // TODO: This file may be moved to /services later
-import { Octokit } from "octokit";
+import {Octokit} from "octokit";
 import AdmZip from "adm-zip";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "fs";
-import { dirname, join } from "path";
 import prisma from "@/lib/prisma";
+import {deleteCourseBlobs, uploadCourseFile} from "@/lib/course-storage";
 
 export interface RepoOptions {
   owner: string;
@@ -11,13 +10,8 @@ export interface RepoOptions {
   branch: string;
 }
 
-export async function downloadCourseRepo(
-  { owner, repo, branch }: RepoOptions,
-  slug: string,
-  basePath: string = process.cwd()
-) {
-  const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
-  const destination = join(basePath, "courses");
+export async function downloadCourseRepo({owner, repo, branch}: RepoOptions, slug: string) {
+  const octokit = new Octokit({auth: process.env.GITHUB_TOKEN});
 
   const response = await octokit.request(
     "GET /repos/{owner}/{repo}/zipball/{ref}",
@@ -25,36 +19,28 @@ export async function downloadCourseRepo(
   );
 
   const tarballUrl = response.url;
-  const tempZip = join(basePath, "temp.zip");
-
   const downloaded = await fetch(tarballUrl);
   if (!downloaded.ok) {
     throw new Error(`Failed to download: ${downloaded.status}`);
   }
 
-  const blob = await downloaded.arrayBuffer();
-  writeFileSync(tempZip, Buffer.from(blob));
-
-  const extractPath = join(destination, slug);
-  if (existsSync(extractPath)) {
-    rmSync(extractPath, { recursive: true });
-  }
-  mkdirSync(extractPath, { recursive: true });
-
-  const zip = new AdmZip(tempZip);
+  const archive = Buffer.from(await downloaded.arrayBuffer());
+  const zip = new AdmZip(archive);
   const zipEntries = zip.getEntries();
-  const rootFolder = zipEntries[0].entryName;
+  const rootFolder = zipEntries[0]?.entryName;
+
+  if (!rootFolder) {
+    throw new Error(`Archive for ${repo} is empty`);
+  }
+
+  await deleteCourseBlobs(slug);
 
   for (const entry of zipEntries) {
     const relativePath = entry.entryName.substring(rootFolder.length);
-    if (relativePath && !entry.entryName.endsWith("/")) {
-      const outputPath = join(extractPath, relativePath);
-      mkdirSync(dirname(outputPath), { recursive: true });
-      writeFileSync(outputPath, entry.getData());
-    }
-  }
+    if (!relativePath || entry.isDirectory) continue;
 
-  rmSync(tempZip);
+    await uploadCourseFile(slug, relativePath, entry.getData());
+  }
 }
 
 export async function getCoursesToSync() {
@@ -79,6 +65,9 @@ export async function syncAllCourseContents() {
   }
   if (!owner) {
     throw new Error("REPO_OWNER is required");
+  }
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    throw new Error("BLOB_READ_WRITE_TOKEN is required");
   }
 
   const courses = await getCoursesToSync();
