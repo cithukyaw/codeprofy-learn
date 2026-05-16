@@ -42,6 +42,7 @@ const withStudentAuth = studentAuth(async (req) => {
     pathname.startsWith("/login") ||
     pathname.startsWith("/courses") ||
     pathname.startsWith("/api/auth") ||
+    pathname.startsWith("/api/admin") ||
     pathname.startsWith("/_next") ||
     pathname === "/favicon.ico" ||
     pathname === "/logo.png"

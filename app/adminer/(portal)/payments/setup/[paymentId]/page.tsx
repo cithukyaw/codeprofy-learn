@@ -63,6 +63,8 @@ export default async function PaymentPage({ params }: PaymentDetailPageProps) {
     notFound();
   }
 
+  const receiptSrc = payment.receipt ? `/api/admin/payments/${payment.id}/receipt` : null;
+
   return (
     <>
       <Title
@@ -154,18 +156,18 @@ export default async function PaymentPage({ params }: PaymentDetailPageProps) {
                   </div>
                 )}
               </dl>
-              {payment.receipt && (
+              {receiptSrc && (
                 <div>
                   <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">Receipt</dt>
                   <dd className="mt-1">
                     <img
-                      src={payment.receipt}
+                      src={receiptSrc}
                       alt="Payment receipt"
                       className="max-w-full rounded-lg border border-slate-200"
                     />
                     <div className="mt-2">
                       <Link
-                        href={payment.receipt}
+                        href={receiptSrc}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-sm font-semibold text-blue-600 hover:text-blue-700"

@@ -4,8 +4,9 @@ import {notFound, redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
 import prisma from "@/lib/prisma";
 import {auth} from "@/lib/auth";
-import {PAYMENT_METHODS, PAYMENT_STATUS} from "@/lib/constants";
+import {BLOB_ACCESS, BLOB_PAYMENT_ROOT, PAYMENT_METHODS, PAYMENT_STATUS} from "@/lib/constants";
 import type {StudentFormState} from "@/types/students";
+import {put} from "@vercel/blob";
 
 function parseFormData(formData: FormData) {
   const admissionId = Number.parseInt(String(formData.get("admissionId") ?? ""), 10);
@@ -79,14 +80,14 @@ export async function submitPayment(
     notFound();
   }
 
-  const receiptUrl: string | null = null;
-  // TODO: remove comment after vercel setup
-  // if (file && file.size > 0) {
-  //   const blob = await put(`receipts/${admissionId}-${file.name}`, file, {
-  //     access: 'private',
-  //   });
-  //   receiptUrl = blob.url;
-  // }
+  let receiptUrl: string | null = null;
+  if (file && file.size > 0) {
+    const blob = await put(`${BLOB_PAYMENT_ROOT}/${admissionId}-${file.name}`, file, {
+      access: BLOB_ACCESS,
+      allowOverwrite: true,
+    });
+    receiptUrl = blob.url;
+  }
 
   await prisma.payment.create({
     data: {

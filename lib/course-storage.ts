@@ -1,4 +1,5 @@
 import { del, get, list, put } from "@vercel/blob";
+import {BLOB_ACCESS, BLOB_COURSE_ROOT} from "@/lib/constants";
 
 export interface CourseMarkdownFile {
   path: string;
@@ -7,11 +8,8 @@ export interface CourseMarkdownFile {
   relativePath: string;
 }
 
-const COURSE_ROOT = "courses";
-const BLOB_ACCESS = (process.env.BLOB_ACCESS as "public" | "private") || "private";
-
 function coursePrefix(slug: string) {
-  return `${COURSE_ROOT}/${slug}/`;
+  return `${BLOB_COURSE_ROOT}/${slug}/`;
 }
 
 function coursePathname(slug: string, relativePath: string) {
@@ -80,11 +78,11 @@ export async function courseExistsInStorage(courseId: string) {
 }
 
 export async function listSyncedCourseSlugs() {
-  const page = await list({ prefix: `${COURSE_ROOT}/`, mode: "folded" });
+  const page = await list({ prefix: `${BLOB_COURSE_ROOT}/`, mode: "folded" });
 
   return (page.folders ?? []).map((folder) => {
     const parts = folder.replace(/\/$/, "").split("/");
-    if (parts[0] === COURSE_ROOT && parts[1]) {
+    if (parts[0] === BLOB_COURSE_ROOT && parts[1]) {
       return parts[1];
     }
     return null;

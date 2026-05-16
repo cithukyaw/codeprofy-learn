@@ -1,6 +1,12 @@
-export const APP_NAME: string = 'CodeProfy Learn';
+import type {PaymentMethod, Weekday} from "@/types/common";
 
+export const APP_NAME: string = 'CodeProfy Learn';
 export const ADMIN_PATH: string = 'adminer/';
+
+export const BLOB_ACCESS = (process.env.BLOB_ACCESS as "public" | "private") || "private";
+// Vercel Blob storage root paths
+export const BLOB_COURSE_ROOT = 'courses';
+export const BLOB_PAYMENT_ROOT = 'payments'
 
 export enum ADMISSION_STATUS {
   PENDING   = 'pending',
@@ -21,8 +27,6 @@ export const UPCOMING_CLASS: { LIMIT: number; DAYS: number } = {
   LIMIT: 2,
   DAYS: 7
 }
-
-import type {PaymentMethod, Weekday} from "@/types/common";
 
 export const WEEKDAYS: Weekday[] = [
   { value: 0, label: "Sunday" },
