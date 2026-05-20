@@ -1,12 +1,22 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import {useActionState, useState} from "react";
 import Link from "next/link";
-import { ADMIN_PATH, WEEKDAYS } from "@/lib/constants";
-import type { ClassSetupFormProps } from "@/types/classes";
-import { SubmitButton, FieldError, inputClass, FormErrorBanner } from "@/app/adminer/(portal)/components/FormUI";
+import {ADMIN_PATH, CLASS_TYPE, WEEKDAYS} from "@/lib/constants";
+import {generateClassCode, generateClassName, resolveNextBatch,} from "@/lib/class-naming";
+import type {ClassSetupFormProps, ClassTypeKey} from "@/types/classes";
+import {FieldError, FormErrorBanner, inputClass, SubmitButton} from "@/app/adminer/(portal)/components/FormUI";
 
-export default function ClassSetupForm({ courses, classData, action }: ClassSetupFormProps) {
+function isClassType(value: string): value is ClassTypeKey {
+  return value === CLASS_TYPE.ONLINE || value === CLASS_TYPE.OFFLINE;
+}
+
+export default function ClassSetupForm({
+  courses,
+  nextBatchByCourseId,
+  classData,
+  action,
+}: ClassSetupFormProps) {
   const [state, formAction] = useActionState(action, {});
   const isEdit = !!classData;
 
@@ -14,6 +24,7 @@ export default function ClassSetupForm({ courses, classData, action }: ClassSetu
     classData?.courseId.toString() ?? ""
   );
   const [type, setType] = useState(classData?.type ?? "");
+  const [batch, setBatch] = useState(classData?.batch?.toString() ?? "1");
   const [code, setCode] = useState(classData?.code ?? "");
   const [name, setName] = useState(classData?.name ?? "");
   const [description, setDescription] = useState(classData?.description ?? "");
@@ -34,6 +45,54 @@ export default function ClassSetupForm({ courses, classData, action }: ClassSetu
         ? prev.filter((d) => d !== day)
         : [...prev, day].sort((a, b) => a - b)
     );
+  };
+
+  const getDefaultBatch = (courseIdValue: string, typeValue: string): number => {
+    if (!courseIdValue || !isClassType(typeValue)) return 1;
+    const id = Number.parseInt(courseIdValue, 10);
+    if (!Number.isFinite(id)) return 1;
+    return resolveNextBatch(nextBatchByCourseId, id, typeValue);
+  };
+
+  const applyGeneratedFields = (
+    courseIdValue: string,
+    typeValue: string,
+    batchValue: string
+  ) => {
+    const course = courses.find((c) => c.id.toString() === courseIdValue);
+    const batchNum = Number.parseInt(batchValue, 10);
+    if (!course || !isClassType(typeValue) || !Number.isFinite(batchNum) || batchNum < 1) {
+      return;
+    }
+    setCode(generateClassCode(course.title, typeValue, batchNum));
+    setName(generateClassName(course.title, typeValue, batchNum));
+  };
+
+  const applyDefaultBatch = (courseIdValue: string, typeValue: string) => {
+    const nextStr = getDefaultBatch(courseIdValue, typeValue).toString();
+    setBatch(nextStr);
+    applyGeneratedFields(courseIdValue, typeValue, nextStr);
+  };
+
+  const handleCourseChange = (courseIdValue: string) => {
+    setCourseId(courseIdValue);
+    if (!isEdit && courseIdValue) {
+      applyDefaultBatch(courseIdValue, type);
+    }
+  };
+
+  const handleTypeChange = (typeValue: string) => {
+    setType(typeValue);
+    if (!isEdit && courseId && isClassType(typeValue)) {
+      applyDefaultBatch(courseId, typeValue);
+    } else {
+      applyGeneratedFields(courseId, typeValue, batch);
+    }
+  };
+
+  const handleBatchChange = (batchValue: string) => {
+    setBatch(batchValue);
+    applyGeneratedFields(courseId, type, batchValue);
   };
 
   return (
@@ -63,7 +122,7 @@ export default function ClassSetupForm({ courses, classData, action }: ClassSetu
                   id="courseId"
                   name="courseId"
                   value={courseId}
-                  onChange={(e) => setCourseId(e.target.value)}
+                  onChange={(e) => handleCourseChange(e.target.value)}
                   className={inputClass(!!state.errors?.courseId)}
                 >
                   <option value="">— Select a course —</option>
@@ -85,14 +144,35 @@ export default function ClassSetupForm({ courses, classData, action }: ClassSetu
                   id="type"
                   name="type"
                   value={type}
-                  onChange={(e) => setType(e.target.value)}
+                  onChange={(e) => handleTypeChange(e.target.value)}
                   className={inputClass(!!state.errors?.type)}
                 >
                   <option value="">— Select type —</option>
-                  <option value="online">Online</option>
-                  <option value="offline">In-person</option>
+                  <option value={CLASS_TYPE.ONLINE}>Online</option>
+                  <option value={CLASS_TYPE.OFFLINE}>In-person</option>
                 </select>
                 <FieldError errors={state.errors} field="type" />
+              </div>
+
+              {/* Batch */}
+              <div>
+                <label htmlFor="batch" className="text-sm font-semibold text-slate-700">
+                  Batch <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  id="batch"
+                  name="batch"
+                  value={batch}
+                  onChange={(e) => handleBatchChange(e.target.value)}
+                  min={1}
+                  step={1}
+                  className={inputClass(!!state.errors?.batch)}
+                />
+                <p className="mt-1 text-xs text-slate-400">
+                  Defaults to the next batch number for the selected course. Updates class code and name.
+                </p>
+                <FieldError errors={state.errors} field="batch" />
               </div>
 
               {/* Code */}
@@ -107,7 +187,7 @@ export default function ClassSetupForm({ courses, classData, action }: ClassSetu
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   maxLength={25}
-                  placeholder="e.g. WDC-001"
+                  placeholder="e.g. WDSC-ON-1"
                   className={inputClass(!!state.errors?.code)}
                 />
                 <p className="mt-1 text-xs text-slate-400">Up to 25 characters. Must be unique.</p>
@@ -126,7 +206,7 @@ export default function ClassSetupForm({ courses, classData, action }: ClassSetu
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={255}
-                  placeholder="e.g. Web Development Batch 1 (Online)"
+                  placeholder="e.g. Web Development Starter Course (Online): Batch 1"
                   className={inputClass(!!state.errors?.name)}
                 />
                 <FieldError errors={state.errors} field="name" />

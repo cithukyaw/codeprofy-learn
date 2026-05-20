@@ -48,3 +48,8 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
   { value: 'cbbank', label: "CB BANK" },
   { value: 'cash', label: "Cash" },
 ];
+
+export enum CLASS_TYPE {
+  ONLINE  = 'online',
+  OFFLINE = 'offline'
+}

@@ -1,3 +1,5 @@
+import {CLASS_TYPE} from "@/lib/constants";
+
 export const generateCode = (len: number = 6): string => {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   let code = "";
@@ -17,7 +19,7 @@ export const isUniqueViolation = (e: unknown): boolean => {
 };
 
 export const getClassType = (type: string) => {
-  return type === "online" ? "Online Class" : "In-person Class"
+  return type === CLASS_TYPE.ONLINE ? "Online Class" : "In-person Class"
 }
 
 export const slugify = (value: string): string => {

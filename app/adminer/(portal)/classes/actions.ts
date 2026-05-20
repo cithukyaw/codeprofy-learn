@@ -4,11 +4,11 @@ import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
 import type { ClassType } from "@/generated/prisma/enums";
-import { ADMIN_PATH } from "@/lib/constants";
+import {ADMIN_PATH, CLASS_TYPE} from "@/lib/constants";
 import { isUniqueViolation } from "@/lib/utils";
 import type { ClassFormState } from "@/types/classes";
 
-const CLASS_TYPES = ["online", "offline"] as const;
+const CLASS_TYPES = [CLASS_TYPE.ONLINE, CLASS_TYPE.OFFLINE] as const;
 
 function parseTimeOnly(hhmm: string): Date {
   const normalized = /^\d{2}:\d{2}$/.test(hhmm) ? `${hhmm}:00` : hhmm;
@@ -22,6 +22,7 @@ function parseDateOnly(dateStr: string): Date {
 function parseFormData(formData: FormData) {
   const courseId = Number.parseInt(String(formData.get("courseId") ?? ""), 10);
   const type = String(formData.get("type") ?? "").trim();
+  const batch = Number.parseInt(String(formData.get("batch") ?? ""), 10);
   const code = String(formData.get("code") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim() || null;
@@ -40,6 +41,7 @@ function parseFormData(formData: FormData) {
   return {
     courseId,
     type,
+    batch,
     code,
     name,
     description,
@@ -64,6 +66,9 @@ function validate(
   }
   if (!CLASS_TYPES.includes(data.type as (typeof CLASS_TYPES)[number])) {
     errors.type = ["Please select a class type."];
+  }
+  if (!Number.isFinite(data.batch) || data.batch < 1) {
+    errors.batch = ["Batch must be a positive whole number."];
   }
   if (!data.code) {
     errors.code = ["Class code is required."];
@@ -93,6 +98,7 @@ function buildClassPayload(data: ReturnType<typeof parseFormData>) {
   return {
     courseId: data.courseId,
     type: data.type as ClassType,
+    batch: data.batch,
     code: data.code,
     name: data.name,
     description: data.description,

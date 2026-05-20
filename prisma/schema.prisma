@@ -117,6 +117,7 @@ model Class {
   id          Int       @id @default(autoincrement())
   courseId    Int       @map("course_id")
   type        ClassType
+  batch       Int       @default(1)
   code        String    @unique @db.VarChar(25)
   name        String    @db.VarChar(255)
   description String?

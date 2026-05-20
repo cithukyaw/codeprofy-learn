@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import {parseTimeOnly} from "@/lib/datetime.utils";
+import {CLASS_TYPE} from "@/lib/constants";
 
 interface ClassData {
   courseId: number;
@@ -106,7 +107,7 @@ async function classes() {
       1: [
         {
           courseId: 1,
-          type: "online",
+          type: CLASS_TYPE.ONLINE,
           code: "WDCS-ON-1",
           name: "Web Development Starter (Online)",
           description: "Online class for web development starter course",
@@ -120,7 +121,7 @@ async function classes() {
       2: [
         {
           courseId: 3,
-          type: "online",
+          type: CLASS_TYPE.ONLINE,
           code: "WDCN-ON-1",
           name: "Web Development Next (Online)",
           description: "Online class for web development next course",
@@ -132,7 +133,7 @@ async function classes() {
         },
         {
           courseId: 3,
-          type: "offline",
+          type: CLASS_TYPE.OFFLINE,
           code: "WDCN-IN-1",
           name: "Web Development Next (In-person)",
           description: "In-person class for web development next course",
@@ -173,6 +174,7 @@ async function classes() {
           data: {
             courseId: classData.courseId,
             type: classData.type,
+            batch: 1,
             code: classData.code,
             name: classData.name,
             description: classData.description,

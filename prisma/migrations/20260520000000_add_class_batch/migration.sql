@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "classes" ADD COLUMN "batch" INTEGER NOT NULL DEFAULT 1;

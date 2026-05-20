@@ -68,6 +68,7 @@ export default async function ClassEditPage({ params }: ClassSetupPageProps) {
     id: cls.id,
     courseId: cls.courseId,
     type: cls.type,
+    batch: cls.batch,
     code: cls.code,
     name: cls.name,
     description: cls.description,
