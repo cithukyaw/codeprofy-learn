@@ -51,7 +51,7 @@ export default async function Header() {
                   <ul className="absolute right-0 top-full z-50 mt-3 hidden w-52 rounded-lg bg-slate-700 p-2 shadow shadow-black/50 group-open:block">
                     <li>
                       <Link
-                        href="/account"
+                        href="/settings"
                         className="block w-full rounded-lg px-3 py-2 text-left text-slate-200 transition-colors duration-150 hover:bg-slate-800"
                       >
                         My Account

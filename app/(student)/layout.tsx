@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/lib/auth";
 import type { LayoutProps } from "@/types/common";
+import StudentSidebarNav from "./StudentSidebarNav";
 
 const menuItems = [
   {
@@ -58,25 +59,7 @@ export default async function StudentLayout({ children }: LayoutProps) {
           </div>
         </Link>
 
-        <nav className="space-y-2">
-          {menuItems.map((item) => {
-            const isActive = item.href === "/dashboard";
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
-                  isActive
-                    ? "bg-teal-500 text-slate-950 shadow-lg shadow-teal-500/15"
-                    : "text-slate-300 hover:bg-white/5 hover:text-white"
-                }`}
-              >
-                {item.icon}
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <StudentSidebarNav menuItems={menuItems} />
 
         <form
           className="mt-auto"

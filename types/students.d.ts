@@ -4,7 +4,17 @@ export type StudentFormState = {
   values?: {
     method?: string;
     remarks?: string;
+    name?: string;
+    phone?: string;
   };
+};
+
+export type StudentSettingsFormProps = {
+  action: (state: StudentFormState, formData: FormData) => Promise<StudentFormState>;
+  code: string;
+  email: string | null;
+  name: string | null;
+  phone: string | null;
 };
 
 export type StudentData = {
