@@ -8,6 +8,7 @@ import {getOccurrenceStart} from "@/lib/datetime.utils";
 import {getWeekdays} from "@/lib/datetime.utils";
 import CalendarCard from "./CalendarCard";
 import {ADMISSION_STATUS, UPCOMING_CLASS, APP_NAME} from "@/lib/constants";
+import {getStudentCourses} from "@/lib/student-courses";
 import {addDays, endOfDay, startOfDay} from "@/lib/datetime.utils";
 
 export const metadata: Metadata = {
@@ -39,46 +40,6 @@ async function getPaymentRequiredAdmissions(studentId: number) {
           id: true,
           name: true,
           price: true,
-          course: {
-            select: {
-              title: true,
-              slug: true,
-            },
-          },
-        },
-      },
-    },
-  });
-}
-
-async function getStudentCourses(studentId: number) {
-  return prisma.admission.findMany({
-    where: {
-      studentId,
-      deletedAt: null,
-      status: {
-        in: [ADMISSION_STATUS.PENDING, ADMISSION_STATUS.APPROVED],
-      },
-      class: {
-        active: true,
-        deletedAt: null,
-        course: {
-          active: true,
-          deletedAt: null,
-        },
-      },
-    },
-    orderBy: { registeredAt: "desc" },
-    select: {
-      id: true,
-      status: true,
-      class: {
-        select: {
-          id: true,
-          name: true,
-          weekdays: true,
-          timeStart: true,
-          timeEnd: true,
           course: {
             select: {
               title: true,

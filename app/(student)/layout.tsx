@@ -15,8 +15,8 @@ const menuItems = [
     ),
   },
   {
-    label: "Courses",
-    href: "/#courses",
+    label: "My Courses",
+    href: "/courses",
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
