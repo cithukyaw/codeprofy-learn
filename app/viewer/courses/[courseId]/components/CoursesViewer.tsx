@@ -168,7 +168,7 @@ export default function CoursesViewer({ files, courseId }: CoursesViewerProps) {
 
           {/* Back to courses link */}
           {/*<Link*/}
-          {/*  href="/reader/courses"*/}
+          {/*  href="/viewer/courses"*/}
           {/*  className="inline-flex items-center text-sm text-gray-600 dark:text-gray-400 hover:text-[var(--foreground)] mb-3"*/}
           {/*>*/}
           {/*  <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">*/}

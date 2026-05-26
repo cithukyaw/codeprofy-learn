@@ -19,7 +19,7 @@ export default async function CoursePage({ params }: PageProps) {
   const session = await auth();
 
   if (!session?.user?.studentId) {
-    redirect(`/login?callbackUrl=/reader/courses/${courseId}`);
+    redirect(`/login?callbackUrl=/viewer/courses/${courseId}`);
   }
 
   if (!(await hasApprovedCourseAccess(session.user.studentId, courseId))) {

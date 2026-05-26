@@ -68,7 +68,7 @@ export default async function StudentCoursesPage() {
                       const slug = admission.class.course.slug;
                       const courseHref = slug
                         ? admission.status === ADMISSION_STATUS.APPROVED
-                          ? `/reader/courses/${slug}`
+                          ? `/viewer/courses/${slug}`
                           : `/courses/${slug}`
                         : "/#courses";
 

@@ -242,7 +242,7 @@ export default async function DashboardPage() {
                 <div className="space-y-4">
                   {admissions.map((admission) => {
                     const courseHref = admission.status === ADMISSION_STATUS.APPROVED
-                      ? `/reader/courses/${admission.class.course.slug}`
+                      ? `/viewer/courses/${admission.class.course.slug}`
                       : `/courses/${admission.class.course.slug}`;
 
                     return (

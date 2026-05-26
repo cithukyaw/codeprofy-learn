@@ -100,7 +100,7 @@ export default async function CoursesPage() {
                       </div>
                       {course.slug && (
                         <a
-                          href={`/reader/courses/${course.slug}`}
+                          href={`/viewer/courses/${course.slug}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="mt-0.5 flex items-center gap-1 text-xs text-slate-500 hover:text-slate-700 hover:underline"

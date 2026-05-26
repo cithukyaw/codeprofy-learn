@@ -4,18 +4,18 @@ A dynamic course system that supports multiple courses with individual markdown 
 
 ## Route Structure
 
-- `/reader/courses` - Course index page showing all available courses
-- `/reader/courses/[courseId]` - Individual course viewer (e.g., `/courses/wdc-next`, `/courses/wdc-php`)
+- `/viewer/courses` - Course index page showing all available courses
+- `/viewer/courses/[courseId]` - Individual course viewer (e.g., `/courses/wdc-next`, `/courses/wdc-php`)
 
 ## Features
 
-### Course Index (`/reader/courses`)
-- Lists all available courses from the `/reader/courses` directory
+### Course Index (`/viewer/courses`)
+- Lists all available courses from the `/viewer/courses` directory
 - Shows course descriptions extracted from README.md files
 - Displays file counts for each course
 - Clean card-based layout with navigation links
 
-### Individual Course Viewer (`/reader/courses/[courseId]`)
+### Individual Course Viewer (`/viewer/courses/[courseId]`)
 - GitHub-style markdown rendering with `@uiw/react-markdown-preview`
 - Recursive file discovery within the course directory
 - Navigation sidebar organized by directory structure
@@ -27,16 +27,16 @@ A dynamic course system that supports multiple courses with individual markdown 
 
 To add a new course:
 
-1. Create a new directory in `/reader/courses/` (e.g., `/courses/wdc-php`)
+1. Create a new directory in `/viewer/courses/` (e.g., `/courses/wdc-php`)
 2. Add markdown files in any directory structure
 3. Optionally add a `README.md` with course description
 4. The course will automatically appear on the index page
-5. Access via `/reader/courses/your-course-name`
+5. Access via `/viewer/courses/your-course-name`
 
 ## File Structure
 
 ```
-app/reader/courses/
+app/viewer/courses/
 ├── page.tsx                           # Course index
 ├── markdown.css                       # Shared markdown styles
 ├── README.md                         # This documentation

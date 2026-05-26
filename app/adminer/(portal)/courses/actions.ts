@@ -132,7 +132,7 @@ export async function syncCourseContents(
 ): Promise<CourseSyncState> {
   try {
     const { synced } = await syncAllCourseContents();
-    revalidatePath("/reader/courses", "layout");
+    revalidatePath("/viewer/courses", "layout");
     return {
       message: `Successfully synced ${synced} course${synced === 1 ? "" : "s"}.`,
     };
