@@ -16,7 +16,7 @@ export default function NotFound() {
           The course you're looking for doesn't exist or has been moved.
         </p>
         <Link
-          href="/reader/courses"
+          href="/courses"
           className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
         >
           <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

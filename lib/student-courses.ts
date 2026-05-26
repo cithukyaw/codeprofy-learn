@@ -1,6 +1,28 @@
 import prisma from "@/lib/prisma";
 import { ADMISSION_STATUS } from "@/lib/constants";
 
+export async function hasApprovedCourseAccess(studentId: number, courseSlug: string) {
+  const admission = await prisma.admission.findFirst({
+    where: {
+      studentId,
+      deletedAt: null,
+      status: ADMISSION_STATUS.APPROVED,
+      class: {
+        active: true,
+        deletedAt: null,
+        course: {
+          slug: courseSlug,
+          active: true,
+          deletedAt: null,
+        },
+      },
+    },
+    select: { id: true },
+  });
+
+  return admission !== null;
+}
+
 export async function getStudentCourses(studentId: number) {
   return prisma.admission.findMany({
     where: {
