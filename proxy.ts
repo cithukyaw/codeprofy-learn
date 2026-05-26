@@ -45,7 +45,8 @@ const withStudentAuth = studentAuth(async (req) => {
     pathname.startsWith("/api/admin") ||
     pathname.startsWith("/_next") ||
     pathname === "/favicon.ico" ||
-    pathname === "/logo.png"
+    pathname === "/logo.png" ||
+    pathname === "/logo_white.png" || /\.(?:png|jpe?g|gif|svg|webp|ico)$/i.test(pathname)
   ) {
     return NextResponse.next();
   }

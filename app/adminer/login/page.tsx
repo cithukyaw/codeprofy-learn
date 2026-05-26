@@ -3,6 +3,7 @@ import { AuthError } from "next-auth";
 import type { Metadata } from "next";
 import { adminAuth, adminSignIn } from "@/lib/admin-auth";
 import {ADMIN_PATH, APP_NAME} from "@/lib/constants";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: `Admin Login - ${APP_NAME}`,
@@ -28,12 +29,19 @@ export default async function AdminLoginPage({
 
         {/* Brand mark */}
         <div className="mb-8 flex flex-col items-center gap-3">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-950 text-2xl font-bold text-white shadow-lg">
-            A
+          {/* Logo */}
+          <div className="flex justify-center">
+            <Image
+              src="/logo_white.png"
+              alt={APP_NAME}
+              width={500}
+              height={99}
+              priority
+              className="h-auto w-full max-w-[250px] rounded-lg"
+            />
           </div>
           <div className="text-center">
             <h1 className="text-xl font-bold text-slate-950">Admin Portal</h1>
-            <p className="mt-1 text-sm text-slate-500">{APP_NAME}</p>
           </div>
         </div>
 

@@ -15,10 +15,10 @@ export default async function Header() {
           <Image
             src="/logo.png"
             alt={APP_NAME}
-            width={160}
-            height={44}
+            width={500}
+            height={99}
             priority
-            className="h-auto w-auto max-w-[140px] rounded-md"
+            className="h-auto w-auto sm:max-w-45 max-w-40 rounded-md"
           />
         </Link>
 

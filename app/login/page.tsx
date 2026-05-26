@@ -37,10 +37,10 @@ export default async function LoginPage({
           <Image
             src="/logo.png"
             alt={APP_NAME}
-            width={220}
-            height={60}
+            width={500}
+            height={99}
             priority
-            className="h-auto w-auto max-w-[200px] rounded-lg"
+            className="h-auto w-full max-w-[250px] rounded-lg"
           />
         </div>
 
