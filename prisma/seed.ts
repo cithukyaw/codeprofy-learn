@@ -7,14 +7,17 @@ const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
 const users = async () => {
-  await prisma.user.upsert({
-    where: { email: 'admin@localhost.com' },
-    update: {},
-    create: {
-      name: 'Administrator',
-      role: 'admin',
-    },
-  });
+  const existing = await prisma.user.findFirst({ where: { role: 'admin' } });
+  if (!existing) {
+    await prisma.user.create({
+      data: {
+        name: 'Administrator',
+        email: 'admin@localhost.com',
+        role: 'admin',
+      },
+    });
+    console.log('Admin user created.')
+  }
 };
 
 const seed = async () => {
