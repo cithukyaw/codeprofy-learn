@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { APP_NAME } from "@/lib/constants";
+import {APP_NAME, STUDENT_PATH} from "@/lib/constants";
 import SettingsForm from "./SettingsForm";
 import { updateStudentSettings } from "./actions";
 
@@ -47,7 +47,7 @@ export default async function SettingsPage() {
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-white">Settings</h1>
           </div>
           <Link
-            href="/student/dashboard"
+            href={`/${STUDENT_PATH}dashboard`}
             className="inline-flex w-fit items-center justify-center rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10"
           >
             Back to Dashboard

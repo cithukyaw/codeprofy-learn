@@ -3,7 +3,7 @@ import {notFound, redirect} from "next/navigation";
 import type {Metadata} from "next";
 import prisma from "@/lib/prisma";
 import {auth} from "@/lib/auth";
-import {APP_NAME, PAYMENT_METHODS} from "@/lib/constants";
+import {APP_NAME, PAYMENT_METHODS, STUDENT_PATH} from "@/lib/constants";
 import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
 import {getWeekdays} from "@/lib/datetime.utils";
 import PaymentForm from "./PaymentForm";
@@ -100,7 +100,7 @@ export default async function PaymentPage({ params }: PaymentPageProps) {
             </h1>
           </div>
           <Link
-            href="/student/dashboard"
+            href={`/${STUDENT_PATH}dashboard`}
             className="inline-flex w-fit items-center justify-center rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10"
           >
             Back to Dashboard

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { signOut } from "@/lib/auth";
-import { APP_NAME } from "@/lib/constants";
+import {APP_NAME, STUDENT_PATH} from "@/lib/constants";
 
 export default async function Header() {
   const session = await auth();
@@ -27,7 +27,7 @@ export default async function Header() {
           {session ? (
             <>
               <Link
-                href="/student/dashboard"
+                href={`/${STUDENT_PATH}dashboard`}
                 className="rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-slate-900 shadow-md shadow-teal-500/20 transition-all duration-150 hover:bg-teal-400 hover:-translate-y-px"
               >
                 Dashboard
@@ -51,7 +51,7 @@ export default async function Header() {
                   <ul className="absolute right-0 top-full z-50 mt-3 hidden w-52 rounded-lg bg-slate-700 p-2 shadow shadow-black/50 group-open:block">
                     <li>
                       <Link
-                        href="/student/settings"
+                        href={`/${STUDENT_PATH}settings`}
                         className="block w-full rounded-lg px-3 py-2 text-left text-slate-200 transition-colors duration-150 hover:bg-slate-800"
                       >
                         My Account

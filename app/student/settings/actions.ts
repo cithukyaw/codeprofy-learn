@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import type { StudentFormState } from "@/types/students";
+import {STUDENT_PATH} from "@/lib/constants";
 
 function parseFormData(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
@@ -68,8 +69,8 @@ export async function updateStudentSettings(
     },
   });
 
-  revalidatePath("/settings");
-  revalidatePath("/dashboard");
+  revalidatePath(`/${STUDENT_PATH}settings`);
+  revalidatePath(`/${STUDENT_PATH}dashboard`);
 
   return { message: "Your profile has been updated." };
 }

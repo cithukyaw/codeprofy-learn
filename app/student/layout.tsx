@@ -3,11 +3,12 @@ import { redirect } from "next/navigation";
 import { auth, signOut } from "@/lib/auth";
 import type { LayoutProps } from "@/types/common";
 import StudentSidebarNav from "./StudentSidebarNav";
+import {STUDENT_PATH} from "@/lib/constants";
 
 const menuItems = [
   {
     label: "Dashboard",
-    href: "/student/dashboard",
+    href: `/${STUDENT_PATH}dashboard`,
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
         <path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z" />
@@ -16,7 +17,7 @@ const menuItems = [
   },
   {
     label: "My Courses",
-    href: "/student/courses",
+    href: `/${STUDENT_PATH}courses`,
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -26,7 +27,7 @@ const menuItems = [
   },
   {
     label: "Settings",
-    href: "/student/settings",
+    href: `/${STUDENT_PATH}settings`,
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Z" />

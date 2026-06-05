@@ -7,7 +7,7 @@ import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
 import {getOccurrenceStart} from "@/lib/datetime.utils";
 import {getWeekdays} from "@/lib/datetime.utils";
 import CalendarCard from "./CalendarCard";
-import {ADMISSION_STATUS, UPCOMING_CLASS, APP_NAME} from "@/lib/constants";
+import {ADMISSION_STATUS, UPCOMING_CLASS, APP_NAME, STUDENT_PATH} from "@/lib/constants";
 import {getStudentCourses} from "@/lib/student-courses";
 import {addDays, endOfDay, startOfDay} from "@/lib/datetime.utils";
 
@@ -207,7 +207,7 @@ export default async function DashboardPage() {
                     </div>
                   </div>
                   <Link
-                    href={`/student/payments/admissions/${admission.id}`}
+                    href={`/${STUDENT_PATH}payments/admissions/${admission.id}`}
                     className="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition-colors hover:bg-amber-300"
                   >
                     Make Payment

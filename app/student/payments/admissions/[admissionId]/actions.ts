@@ -4,7 +4,7 @@ import {notFound, redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
 import prisma from "@/lib/prisma";
 import {auth} from "@/lib/auth";
-import {BLOB_ACCESS, BLOB_PAYMENT_ROOT, PAYMENT_METHODS, PAYMENT_STATUS} from "@/lib/constants";
+import {BLOB_ACCESS, BLOB_PAYMENT_ROOT, PAYMENT_METHODS, PAYMENT_STATUS, STUDENT_PATH} from "@/lib/constants";
 import type {StudentFormState} from "@/types/students";
 import {put} from "@vercel/blob";
 
@@ -107,8 +107,8 @@ export async function submitPayment(
     }
   })
 
-  revalidatePath("/dashboard");
-  revalidatePath(`/payments/admissions/${admission.id}`);
+  revalidatePath(`/${STUDENT_PATH}dashboard`);
+  revalidatePath(`/${STUDENT_PATH}payments/admissions/${admission.id}`);
 
-  redirect(`/payments/admissions/${admission.id}/complete`);
+  redirect(`/${STUDENT_PATH}payments/admissions/${admission.id}/complete`);
 }

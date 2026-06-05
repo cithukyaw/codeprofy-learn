@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type {Metadata} from "next";
-import { APP_NAME } from "@/lib/constants";
+import {APP_NAME, STUDENT_PATH} from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: `Payment Submitted - ${APP_NAME}`,
@@ -27,7 +27,7 @@ export default async function PaymentCompletePage({ params }: PageProps) {
         Thank you for your payment. The admin will confirm your registration.
       </p>
       <Link
-        href="/dashboard"
+        href={`/${STUDENT_PATH}dashboard`}
         className="inline-flex rounded-lg bg-teal-500 px-6 py-3 text-sm font-semibold text-slate-900 shadow-md shadow-teal-500/20 transition-all duration-150 hover:bg-teal-400"
       >
         Go to Dashboard
