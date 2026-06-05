@@ -8,6 +8,8 @@ import { updateAdmission, requestPayment } from "../actions";
 import {ADMIN_PATH, ADMISSION_STATUS, APP_NAME} from "@/lib/constants";
 import Title from "@/app/adminer/(portal)/components/Title";
 import type { AdmissionDetailPageProps } from "@/types/admissions";
+import {SubmitButton} from "@/app/adminer/(portal)/components/FormUI";
+import {PaymentRequestButton} from "@/app/adminer/(portal)/admissions/[admissionId]/PaymentRequestButton";
 
 export async function generateMetadata({ params }: AdmissionDetailPageProps): Promise<Metadata> {
   const { admissionId: admissionIdParam } = await params;
@@ -191,23 +193,15 @@ export default async function AdmissionPage({ params }: AdmissionDetailPageProps
                   className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-950 outline-none transition-colors focus:border-slate-950"
                 />
               </div>
-              <button
-                type="submit"
-                className="inline-flex w-full items-center justify-center rounded-lg bg-slate-950 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-slate-800"
-              >
-                Update
-              </button>
+              <div className="flex items-stretch flex-col">
+                <SubmitButton noun="Admission" isEdit={true} />
+              </div>
             </form>
           </aside>
           {!admission.paymentRequest && (
             <form action={requestPayment}>
               <input type="hidden" name="admissionId" value={admission.id} />
-              <button
-                type="submit"
-                className="inline-flex w-full items-center justify-center rounded-lg bg-red-700 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-red-600"
-              >
-                Request Payment
-              </button>
+              <PaymentRequestButton />
             </form>
           )}
         </div>

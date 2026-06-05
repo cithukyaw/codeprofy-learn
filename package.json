@@ -30,6 +30,7 @@
     "dotenv": "^17.4.2",
     "next": "^16.2.6",
     "next-auth": "^5.0.0-beta.31",
+    "nextjs-toploader": "^3.9.17",
     "octokit": "^5.0.5",
     "pg": "^8.20.0",
     "quill": "^2.0.3",

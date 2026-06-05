@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { RootLayoutProps } from "@/types/common";
 import { Geist, Geist_Mono } from "next/font/google";
+import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
 import "highlight.js/styles/github-dark.css";
 
@@ -25,6 +26,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <NextTopLoader
+          color="#00bba7"
+        />
         {children}
       </body>
     </html>
