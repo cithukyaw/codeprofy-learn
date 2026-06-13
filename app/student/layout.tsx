@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/lib/auth";
 import type { LayoutProps } from "@/types/common";
-import StudentSidebarNav from "./StudentSidebarNav";
-import {STUDENT_PATH} from "@/lib/constants";
+import StudentLayoutShell from "./StudentLayoutShell";
+import { STUDENT_PATH } from "@/lib/constants";
 
 const menuItems = [
   {
@@ -47,55 +46,35 @@ export default async function StudentLayout({ children }: LayoutProps) {
   const studentName = session.user.studentName ?? session.user.name ?? "Student";
   const studentCode = session.user.studentCode ?? "------";
 
+  const logoutButton = (
+    <form
+      action={async () => {
+        "use server";
+        await signOut({ redirectTo: "/" });
+      }}
+    >
+      <button
+        type="submit"
+        className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10"
+      >
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="m10 17 5-5-5-5" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15 12H3" />
+        </svg>
+        Logout
+      </button>
+    </form>
+  );
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-white/10 bg-slate-900/95 px-5 py-6 lg:flex lg:flex-col">
-        <Link href="/dashboard" className="mb-8 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-500 text-lg font-bold text-slate-950 shadow-lg shadow-teal-500/20">
-            {studentName.slice(0, 1).toUpperCase()}
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">{studentName}</p>
-            <p className="mt-0.5 text-sm text-slate-400">ID #{studentCode}</p>
-          </div>
-        </Link>
-
-        <StudentSidebarNav menuItems={menuItems} />
-
-        <form
-          className="mt-auto"
-          action={async () => {
-            "use server";
-            await signOut({ redirectTo: "/" });
-          }}
-        >
-          <button
-            type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10"
-          >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="m10 17 5-5-5-5" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 12H3" />
-            </svg>
-            Logout
-          </button>
-        </form>
-      </aside>
-
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/90 px-4 py-4 backdrop-blur lg:hidden">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold text-white">{studentName}</p>
-            <p className="text-xs text-slate-400">{studentCode}</p>
-          </div>
-          <Link href="/" className="rounded-lg border border-white/10 px-3 py-2 text-sm font-semibold text-slate-200">
-            Home
-          </Link>
-        </div>
-      </header>
-
-      <main className="lg:pl-64">{children}</main>
-    </div>
+    <StudentLayoutShell
+      studentName={studentName}
+      studentCode={studentCode}
+      menuItems={menuItems}
+      logoutButton={logoutButton}
+    >
+      {children}
+    </StudentLayoutShell>
   );
 }

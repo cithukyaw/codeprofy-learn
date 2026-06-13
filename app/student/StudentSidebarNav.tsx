@@ -4,7 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { SidebarNavProps } from "@/types/admin";
 
-export default function StudentSidebarNav({ menuItems }: SidebarNavProps) {
+type StudentSidebarNavProps = SidebarNavProps & {
+  onNavigate?: () => void;
+};
+
+export default function StudentSidebarNav({ menuItems, onNavigate }: StudentSidebarNavProps) {
   const pathname = usePathname();
 
   return (
@@ -19,6 +23,7 @@ export default function StudentSidebarNav({ menuItems }: SidebarNavProps) {
           <Link
             key={item.label}
             href={item.href}
+            onClick={onNavigate}
             aria-current={isActive ? "page" : undefined}
             className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
               isActive
