@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import prisma from "@/lib/prisma";
 import authConfig from "@/lib/auth.config";
+import { findStudentByEmail, createStudent, updateStudent, findStudentByUserIdOrEmail, findStudentByUserId } from "@/services/students.service";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
@@ -9,26 +10,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     async signIn({ user, account }) {
       if (account?.provider === "google" && user?.email && user.id) {
-        const existingStudent = await prisma.student.findUnique({
-          where: { email: user.email },
-        });
+        const existingStudent = await findStudentByEmail(user.email);
 
         if (!existingStudent) {
-          await prisma.student.create({
-            data: {
-              userId: user.id,
-              code: Math.floor(100000 + Math.random() * 900000).toString(),
-              name: user.name,
-              email: user.email,
-            },
+          await createStudent({
+            userId: user.id,
+            code: Math.floor(100000 + Math.random() * 900000).toString(),
+            name: user.name,
+            email: user.email,
           });
         } else {
-          await prisma.student.update({
-            where: { id: existingStudent.id },
-            data: {
-              userId: user.id,
-              name: user.name ?? existingStudent.name,
-            },
+          await updateStudent(existingStudent.id, {
+            userId: user.id,
+            name: user.name ?? existingStudent.name,
           });
         }
       }
@@ -39,23 +33,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (!userId) return token;
 
       if (user) {
-        const student = await prisma.student.findFirst({
-          where: {
-            OR: [
-              { userId },
-              ...(user.email ? [{ email: user.email }] : []),
-            ],
-          },
-        });
+        const student = await findStudentByUserIdOrEmail(userId, user.email);
         if (student) {
           token.studentId = student.id;
           token.studentName = student.name;
           token.studentCode = student.code;
         }
       } else if (token.sub && token.studentId === undefined) {
-        const student = await prisma.student.findFirst({
-          where: { userId: token.sub },
-        });
+        const student = await findStudentByUserId(token.sub);
         if (student) {
           token.studentId = student.id;
           token.studentName = student.name;

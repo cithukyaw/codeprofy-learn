@@ -2,8 +2,8 @@
 
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import prisma from "@/lib/prisma";
 import { ADMIN_PATH } from "@/lib/constants";
+import { createCourse as createCourseService, updateCourse as updateCourseService } from "@/services/courses.service";
 import { extractRepoName } from "@/lib/utils";
 import { syncAllCourseContents } from "@/lib/course-sync";
 import type { CourseFormState, CourseSyncState } from "@/types/courses";
@@ -83,7 +83,7 @@ export async function createCourse(
   }
 
   try {
-    await prisma.course.create({ data: buildCoursePayload(data) });
+    await createCourseService(buildCoursePayload(data));
   } catch {
     return { message: "Something went wrong. Please try again." };
   }
@@ -113,10 +113,7 @@ export async function updateCourse(
   }
 
   try {
-    await prisma.course.update({
-      where: { id: courseId },
-      data:  buildCoursePayload(data),
-    });
+    await updateCourseService(courseId, buildCoursePayload(data));
   } catch {
     return { message: "Something went wrong. Please try again." };
   }

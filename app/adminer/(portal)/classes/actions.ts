@@ -2,9 +2,9 @@
 
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import prisma from "@/lib/prisma";
 import type { ClassType } from "@/generated/prisma/enums";
-import {ADMIN_PATH, CLASS_TYPE} from "@/lib/constants";
+import { ADMIN_PATH, CLASS_TYPE } from "@/lib/constants";
+import { createClass as createClassService, updateClass as updateClassService } from "@/services/classes.service";
 import { isUniqueViolation } from "@/lib/utils";
 import type { ClassFormState } from "@/types/classes";
 
@@ -125,7 +125,7 @@ export async function createClass(
   }
 
   try {
-    await prisma.class.create({ data: buildClassPayload(data) });
+    await createClassService(buildClassPayload(data));
   } catch (e) {
     if (isUniqueViolation(e)) {
       return { errors: { code: ["This class code is already taken."] } };
@@ -155,10 +155,7 @@ export async function updateClass(
   }
 
   try {
-    await prisma.class.update({
-      where: { id: classId },
-      data: buildClassPayload(data),
-    });
+    await updateClassService(classId, buildClassPayload(data));
   } catch (e) {
     if (isUniqueViolation(e)) {
       return { errors: { code: ["This class code is already taken."] } };

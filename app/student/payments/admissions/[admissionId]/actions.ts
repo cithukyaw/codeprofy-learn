@@ -2,11 +2,12 @@
 
 import {notFound, redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
-import prisma from "@/lib/prisma";
 import {auth} from "@/lib/auth";
 import {BLOB_ACCESS, BLOB_PAYMENT_ROOT, PAYMENT_METHODS, PAYMENT_STATUS, STUDENT_PATH} from "@/lib/constants";
 import type {StudentFormState} from "@/types/students";
 import {put} from "@vercel/blob";
+import { getAdmissionForPaymentValidation, clearPaymentRequest } from "@/services/admissions.service";
+import { createPayment } from "@/services/payments.service";
 
 function parseFormData(formData: FormData) {
   const admissionId = Number.parseInt(String(formData.get("admissionId") ?? ""), 10);
@@ -59,22 +60,7 @@ export async function submitPayment(
 
   const { admissionId, method, remarks, file } = data;
 
-  const admission = await prisma.admission.findFirst({
-    where: {
-      id: admissionId,
-      studentId: session.user.studentId,
-      deletedAt: null,
-      paymentRequest: true,
-    },
-    select: {
-      id: true,
-      class: {
-        select: {
-          price: true,
-        },
-      },
-    },
-  });
+  const admission = await getAdmissionForPaymentValidation(admissionId, session.user.studentId);
 
   if (!admission) {
     notFound();
@@ -89,23 +75,16 @@ export async function submitPayment(
     receiptUrl = blob.url;
   }
 
-  await prisma.payment.create({
-    data: {
-      admissionId: admission.id,
-      amount: admission.class.price,
-      method,
-      receipt: receiptUrl,
-      status: PAYMENT_STATUS.PENDING,
-      remarks: remarks || null,
-    }
+  await createPayment({
+    admissionId: admission.id,
+    amount: admission.class.price,
+    method,
+    receipt: receiptUrl,
+    status: PAYMENT_STATUS.PENDING,
+    remarks: remarks || null,
   });
 
-  await prisma.admission.update({
-    where: { id: admission.id },
-    data: {
-      paymentRequest: false
-    }
-  })
+  await clearPaymentRequest(admission.id)
 
   revalidatePath(`/${STUDENT_PATH}dashboard`);
   revalidatePath(`/${STUDENT_PATH}payments/admissions/${admission.id}`);

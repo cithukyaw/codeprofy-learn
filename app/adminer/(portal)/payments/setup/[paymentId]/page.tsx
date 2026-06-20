@@ -2,11 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { formatDate, formatPrice, formatDateTime, formatPaymentMethod } from "@/lib/formatter.utils";
-import prisma from "@/lib/prisma";
 import {ADMIN_PATH, PAYMENT_STATUS, APP_NAME} from "@/lib/constants";
 import Title from "@/app/adminer/(portal)/components/Title";
 import type { PaymentDetailPageProps } from "@/types/payments";
 import {updatePayment} from "@/app/adminer/(portal)/payments/actions";
+import { getPaymentMeta, getPaymentById } from "@/services/payments.service";
 
 export async function generateMetadata({ params }: PaymentDetailPageProps): Promise<Metadata> {
   const { paymentId: paymentIdParam } = await params;
@@ -16,21 +16,11 @@ export async function generateMetadata({ params }: PaymentDetailPageProps): Prom
     return { title: `Payment - ${APP_NAME} Admin` };
   }
 
-  const payment = await prisma.payment.findFirst({
-    where: { id: paymentId, deletedAt: null },
-    select: {
-      admission: {
-        select: {
-          student: { select: { name: true } },
-          class: { select: { course: { select: { title: true } } } },
-        },
-      },
-    },
-  });
+  const paymentMeta = await getPaymentMeta(paymentId);
 
   return {
-    title: payment
-      ? `${payment.admission?.student.name ?? "Student"} - Payment`
+    title: paymentMeta
+      ? `${paymentMeta.admission?.student.name ?? "Student"} - Payment`
       : `Payment - ${APP_NAME} Admin`,
   };
 }
@@ -43,21 +33,7 @@ export default async function PaymentPage({ params }: PaymentDetailPageProps) {
     notFound();
   }
 
-  const payment = await prisma.payment.findFirst({
-    where: { id: paymentId, deletedAt: null },
-    include: {
-      admission: {
-        include: {
-          student: true,
-          class: {
-            include: {
-              course: true,
-            },
-          },
-        },
-      },
-    },
-  });
+  const payment = await getPaymentById(paymentId);
 
   if (!payment) {
     notFound();

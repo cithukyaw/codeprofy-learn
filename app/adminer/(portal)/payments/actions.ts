@@ -2,9 +2,10 @@
 
 import {notFound, redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
-import prisma from "@/lib/prisma";
 import type {PaymentStatus} from "@/generated/prisma/enums";
 import {ADMIN_PATH, PAYMENT_STATUS} from "@/lib/constants";
+import { getPaymentWithAdmission, updatePayment as updatePaymentService } from "@/services/payments.service";
+import { activateStudent } from "@/services/students.service";
 
 const statuses: PaymentStatus[] = [
   PAYMENT_STATUS.PENDING,
@@ -22,35 +23,17 @@ export async function updatePayment(formData: FormData) {
     notFound();
   }
 
-  const payment = await prisma.payment.findFirst({
-    where: { id: paymentId, deletedAt: null },
-    include: {
-      admission: {
-        include: {
-          student: true,
-        },
-      },
-    },
-  });
+  const payment = await getPaymentWithAdmission(paymentId);
 
   if (!payment) {
     notFound();
   }
 
-  await prisma.payment.update({
-    where: { id: paymentId },
-    data: {
-      status: status as PaymentStatus,
-      adminNotes: adminNotes || null,
-    },
-  });
+  await updatePaymentService(paymentId, status as PaymentStatus, adminNotes);
 
   // Update student record if payment status is completed
   if (status === PAYMENT_STATUS.COMPLETED && payment.admission) {
-    await prisma.student.update({
-      where: { id: payment.admission.studentId },
-      data: { active: true },
-    });
+    await activateStudent(payment.admission.studentId);
   }
 
   revalidatePath(`/${ADMIN_PATH}payments`);

@@ -5,6 +5,7 @@ import {auth} from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import {generateCode, isUniqueViolation} from "@/lib/utils";
 import type { AdmissionFormState } from "@/types/admissions";
+import { getActiveClassWithCourse } from "@/services/classes.service";
 
 export async function submitAdmission(
   _prev: AdmissionFormState | null,
@@ -32,34 +33,27 @@ export async function submitAdmission(
     return { error: "Full name and phone number are required." };
   }
 
-  const classRecord = await prisma.class.findFirst({
-    where: {
-      id: classId,
-      active: true,
-      deletedAt: null,
-    },
-  });
+  const classRecord = await getActiveClassWithCourse(classId);
   if (!classRecord) {
     return { error: "This class is not available for registration." };
   }
 
   try {
-    await prisma.$transaction([
-      // update students
-      prisma.student.update({
-        where: { id: session.user.studentId },
+    await prisma.$transaction(async (tx) => {
+      const studentId = session.user.studentId!;
+      await tx.student.update({
+        where: { id: studentId },
         data: { name: fullName, phone },
-      }),
-      // create admissions
-      prisma.admission.create({
+      });
+      await tx.admission.create({
         data: {
-          studentId: session.user.studentId,
+          studentId,
           classId,
           code: generateCode(),
           paymentRequest: true,
         },
-      }),
-    ]);
+      });
+    });
   } catch (e) {
     if (isUniqueViolation(e)) {
       redirect(`/admissions/classes/${classId}/complete`);

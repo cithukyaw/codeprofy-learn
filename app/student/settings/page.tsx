@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import prisma from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import {APP_NAME, STUDENT_PATH} from "@/lib/constants";
 import SettingsForm from "./SettingsForm";
 import { updateStudentSettings } from "./actions";
+import { getStudentSettings } from "@/services/students.service";
 
 export const metadata: Metadata = {
   title: `Settings - ${APP_NAME}`,
@@ -19,18 +19,7 @@ export default async function SettingsPage() {
     redirect("/login?callbackUrl=/settings");
   }
 
-  const student = await prisma.student.findFirst({
-    where: {
-      id: session.user.studentId,
-      deletedAt: null,
-    },
-    select: {
-      code: true,
-      email: true,
-      name: true,
-      phone: true,
-    },
-  });
+  const student = await getStudentSettings(session.user.studentId);
 
   if (!student) {
     notFound();

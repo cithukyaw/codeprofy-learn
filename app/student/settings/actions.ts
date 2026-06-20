@@ -2,10 +2,10 @@
 
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import prisma from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import type { StudentFormState } from "@/types/students";
 import {STUDENT_PATH} from "@/lib/constants";
+import { isExistingStudent, updateStudent } from "@/services/students.service";
 
 function parseFormData(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
@@ -49,25 +49,13 @@ export async function updateStudentSettings(
     return { errors, values: { name: data.name, phone: data.phone } };
   }
 
-  const student = await prisma.student.findFirst({
-    where: {
-      id: session.user.studentId,
-      deletedAt: null,
-    },
-    select: { id: true },
-  });
+  const exists = await isExistingStudent(session.user.studentId);
 
-  if (!student) {
+  if (!exists) {
     notFound();
   }
 
-  await prisma.student.update({
-    where: { id: student.id },
-    data: {
-      name: data.name,
-      phone: data.phone,
-    },
-  });
+  await updateStudent(session.user.studentId, { name: data.name, phone: data.phone });
 
   revalidatePath(`/${STUDENT_PATH}settings`);
   revalidatePath(`/${STUDENT_PATH}dashboard`);

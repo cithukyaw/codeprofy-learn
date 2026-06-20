@@ -1,8 +1,7 @@
-// TODO: This file may be moved to /services later
 import {Octokit} from "octokit";
 import AdmZip from "adm-zip";
-import prisma from "@/lib/prisma";
 import {deleteCourseBlobs, uploadCourseFile} from "@/lib/course-storage";
+import { getCoursesToSync } from "@/services/courses.service";
 
 export interface RepoOptions {
   owner: string;
@@ -41,18 +40,6 @@ export async function downloadCourseRepo({owner, repo, branch}: RepoOptions, slu
 
     await uploadCourseFile(slug, relativePath, entry.getData());
   }
-}
-
-export async function getCoursesToSync() {
-  return prisma.course.findMany({
-    where: {
-      active: true,
-      deletedAt: null,
-      repo: { not: null },
-    },
-    orderBy: { createdAt: "asc" },
-    select: { slug: true, repo: true },
-  });
 }
 
 export async function syncAllCourseContents() {

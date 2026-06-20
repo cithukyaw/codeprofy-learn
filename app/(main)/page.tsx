@@ -1,32 +1,18 @@
 import Link from "next/link";
-import prisma from "@/lib/prisma";
 import HeroButton from "@/app/components/HeroButton";
 import ClockIcon from "@/app/components/icons/ClockIcon";
 import RightArrowIcon from "@/app/components/icons/RightArrowIcon";
 import {Metadata} from "next";
 import { APP_NAME } from "@/lib/constants";
+import { getActiveCourses } from "@/services/courses.service";
 
 export const metadata: Metadata = {
   title: `${APP_NAME} - Learn. Build. Grow.`,
   description: "Explore curated courses designed to take you from fundamentals to production-ready skills in modern web development.",
 };
 
-async function getCourses() {
-  return prisma.course.findMany({
-    where: { active: true, deletedAt: null },
-    orderBy: { createdAt: "asc" },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      description: true,
-      duration: true,
-    },
-  });
-}
-
 export default async function Home() {
-  const courses = await getCourses();
+  const courses = await getActiveCourses();
 
   return (
     <>

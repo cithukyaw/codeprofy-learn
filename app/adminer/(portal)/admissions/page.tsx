@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type {Metadata} from "next";
 import type {AdmissionStatus} from "@/generated/prisma/enums";
-import prisma from "@/lib/prisma";
 import {ADMIN_PATH, ADMISSION_STATUS, APP_NAME} from "@/lib/constants";
 import Title from "@/app/adminer/(portal)/components/Title";
 import ActionButton from "@/app/adminer/(portal)/components/ActionButton";
+import { getAdmissions } from "@/services/admissions.service";
 import type { AdmissionsPageProps, AdmissionStatusFilter } from "@/types/admissions";
 
 export const metadata: Metadata = {
@@ -34,39 +34,7 @@ export default async function AdmissionsPage({ searchParams }: AdmissionsPagePro
   const { status: statusParam } = await searchParams;
   const status = normalizeStatus(statusParam);
 
-  const admissions = await prisma.admission.findMany({
-    where: {
-      deletedAt: null,
-      ...(status === ADMISSION_STATUS.ALL.toString() ? {} : { status }),
-    },
-    orderBy: { registeredAt: "desc" },
-    select: {
-      id: true,
-      code: true,
-      status: true,
-      paymentRequest: true,
-      registeredAt: true,
-      student: {
-        select: {
-          code: true,
-          name: true,
-          email: true,
-          phone: true,
-        },
-      },
-      class: {
-        select: {
-          code: true,
-          name: true,
-          course: {
-            select: {
-              title: true,
-            },
-          },
-        },
-      },
-    },
-  });
+  const admissions = await getAdmissions(status as AdmissionStatus);
 
   return (
     <>

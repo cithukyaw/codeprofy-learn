@@ -1,67 +1,11 @@
-import prisma from "@/lib/prisma";
-import { ADMISSION_STATUS } from "@/lib/constants";
+import { checkApprovedCourseAccess, getStudentAdmissions } from "@/services/admissions.service";
 
 export async function hasApprovedCourseAccess(studentId: number, courseSlug: string) {
-  const admission = await prisma.admission.findFirst({
-    where: {
-      studentId,
-      deletedAt: null,
-      status: ADMISSION_STATUS.APPROVED,
-      class: {
-        active: true,
-        deletedAt: null,
-        course: {
-          slug: courseSlug,
-          active: true,
-          deletedAt: null,
-        },
-      },
-    },
-    select: { id: true },
-  });
-
-  return admission !== null;
+  return checkApprovedCourseAccess(studentId, courseSlug);
 }
 
 export async function getStudentCourses(studentId: number) {
-  return prisma.admission.findMany({
-    where: {
-      studentId,
-      deletedAt: null,
-      status: {
-        in: [ADMISSION_STATUS.PENDING, ADMISSION_STATUS.APPROVED],
-      },
-      class: {
-        active: true,
-        deletedAt: null,
-        course: {
-          active: true,
-          deletedAt: null,
-        },
-      },
-    },
-    orderBy: { registeredAt: "desc" },
-    select: {
-      id: true,
-      status: true,
-      class: {
-        select: {
-          id: true,
-          name: true,
-          weekdays: true,
-          timeStart: true,
-          timeEnd: true,
-          course: {
-            select: {
-              title: true,
-              slug: true,
-              description: true,
-            },
-          },
-        },
-      },
-    },
-  });
+  return getStudentAdmissions(studentId);
 }
 
 export type StudentCourseAdmission = Awaited<ReturnType<typeof getStudentCourses>>[number];

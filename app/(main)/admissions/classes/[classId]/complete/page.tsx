@@ -1,8 +1,8 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import type {Metadata} from "next";
-import prisma from "@/lib/prisma";
 import { APP_NAME } from "@/lib/constants";
+import { getClassWithCourse } from "@/services/classes.service";
 import type { AdmissionClassPageProps } from "@/types/admissions";
 
 export const metadata: Metadata = {
@@ -17,10 +17,7 @@ export default async function AdmissionCompletePage({ params }: AdmissionClassPa
     notFound();
   }
 
-  const classRecord = await prisma.class.findFirst({
-    where: { id: classId, deletedAt: null },
-    include: { course: true },
-  });
+  const classRecord = await getClassWithCourse(classId);
 
   if (!classRecord) {
     notFound();

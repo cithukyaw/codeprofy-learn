@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import prisma from "@/lib/prisma";
 import { updateClass } from "../../actions";
 import ClassSetupForm from "../ClassSetupForm";
 import Title from "@/app/adminer/(portal)/components/Title";
 import { ADMIN_PATH, APP_NAME } from "@/lib/constants";
+import { getActiveCoursesForDropdown } from "@/services/courses.service";
+import { getClassMeta, getClassById } from "@/services/classes.service";
 import type { ClassData, ClassSetupPageProps } from "@/types/classes";
 
 function formatTimeForInput(date: Date | null): string | null {
@@ -33,14 +34,11 @@ export async function generateMetadata({
     return { title: `Edit Class - ${APP_NAME} Admin` };
   }
 
-  const cls = await prisma.class.findFirst({
-    where: { id: classId, deletedAt: null },
-    select: { name: true },
-  });
+  const clsMeta = await getClassMeta(classId);
 
   return {
-    title: cls
-      ? `Edit ${cls.name} - ${APP_NAME} Admin`
+    title: clsMeta
+      ? `Edit ${clsMeta.name} - ${APP_NAME} Admin`
       : `Edit Class - ${APP_NAME} Admin`,
   };
 }
@@ -52,14 +50,8 @@ export default async function ClassEditPage({ params }: ClassSetupPageProps) {
   if (!Number.isFinite(classId)) notFound();
 
   const [cls, courses] = await Promise.all([
-    prisma.class.findFirst({
-      where: { id: classId, deletedAt: null },
-    }),
-    prisma.course.findMany({
-      where: { active: true, deletedAt: null },
-      orderBy: { title: "asc" },
-      select: { id: true, title: true },
-    }),
+    getClassById(classId),
+    getActiveCoursesForDropdown(),
   ]);
 
   if (!cls) notFound();

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import prisma from "@/lib/prisma";
 import { updateCourse } from "../../actions";
 import CourseSetupForm from "../CourseSetupForm";
 import Title from "@/app/adminer/(portal)/components/Title";
 import { ADMIN_PATH, APP_NAME } from "@/lib/constants";
+import { getCourseMeta, getCourseById } from "@/services/courses.service";
 import type { CourseData, CourseSetupPageProps } from "@/types/courses";
 
 export async function generateMetadata({ params }: CourseSetupPageProps): Promise<Metadata> {
@@ -16,14 +16,11 @@ export async function generateMetadata({ params }: CourseSetupPageProps): Promis
     return { title: `Edit Course - ${APP_NAME} Admin` };
   }
 
-  const course = await prisma.course.findFirst({
-    where: { id: courseId, deletedAt: null },
-    select: { title: true },
-  });
+  const courseMeta = await getCourseMeta(courseId);
 
   return {
-    title: course
-      ? `Edit ${course.title} - ${APP_NAME} Admin`
+    title: courseMeta
+      ? `Edit ${courseMeta.title} - ${APP_NAME} Admin`
       : `Edit Course - ${APP_NAME} Admin`,
   };
 }
@@ -34,9 +31,7 @@ export default async function CourseEditPage({ params }: CourseSetupPageProps) {
 
   if (!Number.isFinite(courseId)) notFound();
 
-  const course = await prisma.course.findFirst({
-    where: { id: courseId, deletedAt: null },
-  });
+  const course = await getCourseById(courseId);
 
   if (!course) notFound();
 

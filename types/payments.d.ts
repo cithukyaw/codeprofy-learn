@@ -1,4 +1,5 @@
 import type { PAYMENT_STATUS } from "@/lib/constants";
+import type {PaymentStatus} from "@/generated/prisma/enums";
 
 export type PaymentFormState = {
   error?: string;
@@ -12,4 +13,13 @@ export type PaymentsPageProps = {
 
 export type PaymentDetailPageProps = {
   params: Promise<{ paymentId: string }>;
+};
+
+export type CreatePaymentData = {
+  admissionId: number;
+  amount: bigint;
+  method: string;
+  receipt: string | null;
+  status: PaymentStatus;
+  remarks: string | null;
 };

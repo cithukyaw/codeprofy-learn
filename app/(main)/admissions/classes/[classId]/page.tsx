@@ -2,7 +2,6 @@ import Link from "next/link";
 import {notFound, redirect} from "next/navigation";
 import type {Metadata} from "next";
 import {auth} from "@/lib/auth";
-import prisma from "@/lib/prisma";
 import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
 import {getClassType} from "@/lib/utils";
 import {getWeekdays} from "@/lib/datetime.utils";
@@ -12,6 +11,8 @@ import DollarIcon from "@/app/components/icons/DollarIcon";
 import AdmissionForm from "./AdmissionForm";
 import ComputerIcon from "@/app/components/icons/ComputerIcon";
 import { APP_NAME } from "@/lib/constants";
+import { getStudentClassAdmission } from "@/services/admissions.service";
+import { getClassWithCourse, getActiveClassWithActiveCourse } from "@/services/classes.service";
 import type { AdmissionClassPageProps } from "@/types/admissions";
 
 export async function generateMetadata({
@@ -23,18 +24,15 @@ export async function generateMetadata({
     return { title: `Register - ${APP_NAME}` };
   }
 
-  const classRecord = await prisma.class.findFirst({
-    where: { id: classId, deletedAt: null },
-    include: { course: true },
-  });
+  const classMeta = await getClassWithCourse(classId);
 
-  if (!classRecord?.course) {
+  if (!classMeta?.course) {
     return { title: `Register - ${APP_NAME}` };
   }
 
   return {
-    title: `Register: ${classRecord.name} - ${APP_NAME}`,
-    description: `Complete registration for ${classRecord.name} — ${classRecord.course.title}.`,
+    title: `Register: ${classMeta.name} - ${APP_NAME}`,
+    description: `Complete registration for ${classMeta.name} — ${classMeta.course.title}.`,
   };
 }
 
@@ -54,29 +52,13 @@ export default async function ClassAdmissionPage({ params }: AdmissionClassPageP
     notFound();
   }
 
-  const existingAdmission = await prisma.admission.findFirst({
-    where: {
-      studentId: session.user.studentId,
-      classId,
-      deletedAt: null,
-    },
-  });
+  const existingAdmission = await getStudentClassAdmission(session.user.studentId, classId);
 
   if (existingAdmission) {
     redirect(`/admissions/classes/${classId}/complete`);
   }
 
-  const classRecord = await prisma.class.findFirst({
-    where: {
-      id: classId,
-      active: true,
-      deletedAt: null,
-      course: { active: true, deletedAt: null },
-    },
-    include: {
-      course: true,
-    },
-  });
+  const classRecord = await getActiveClassWithActiveCourse(classId);
 
   if (!classRecord) {
     notFound();

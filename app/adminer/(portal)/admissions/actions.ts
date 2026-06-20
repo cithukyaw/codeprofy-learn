@@ -2,9 +2,9 @@
 
 import {notFound, redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
-import prisma from "@/lib/prisma";
 import type {AdmissionStatus} from "@/generated/prisma/enums";
 import {ADMIN_PATH, ADMISSION_STATUS} from "@/lib/constants";
+import { updateAdmission as updateAdmissionService, requestPaymentForAdmission } from "@/services/admissions.service";
 
 const statuses: AdmissionStatus[] = [
   ADMISSION_STATUS.PENDING,
@@ -12,25 +12,7 @@ const statuses: AdmissionStatus[] = [
   ADMISSION_STATUS.CANCELLED
 ] as const;
 
-// async function requireAdmin() {
-//   const session = await auth();
-//   if (!session?.user?.id) {
-//     redirect(`/login?callbackUrl=/${ADMIN_PATH}admissions`);
-//   }
-//
-//   const admin = await prisma.user.findFirst({
-//     where: {
-//       id: session.user.id,
-//       role: "admin",
-//       deletedAt: null,
-//     },
-//     select: { id: true },
-//   });
-//
-//   if (!admin) {
-//     redirect("/dashboard");
-//   }
-// }
+
 
 export async function updateAdmission(formData: FormData) {
   // await requireAdmin();
@@ -43,13 +25,7 @@ export async function updateAdmission(formData: FormData) {
     notFound();
   }
 
-  await prisma.admission.update({
-    where: { id: admissionId },
-    data: {
-      status: status as AdmissionStatus,
-      remarks: remarks || null,
-    },
-  });
+  await updateAdmissionService(admissionId, status as AdmissionStatus, remarks);
 
   revalidatePath(`/${ADMIN_PATH}admissions`);
   revalidatePath(`/${ADMIN_PATH}admissions/${admissionId}`);
@@ -64,12 +40,7 @@ export async function requestPayment(formData: FormData) {
     notFound();
   }
 
-  const admission = await prisma.admission.update({
-    where: { id: admissionId },
-    data: {
-      paymentRequest: true,
-    },
-  });
+  const admission = await requestPaymentForAdmission(admissionId);
 
   revalidatePath(`/${ADMIN_PATH}admissions`);
   revalidatePath(`/${ADMIN_PATH}admissions/${admissionId}`);

@@ -1,11 +1,11 @@
 import type {Metadata} from "next";
 import Link from "next/link";
-import prisma from "@/lib/prisma";
-import {getNextBatchByCourseId} from "@/lib/class-batch";
 import {createClass} from "../actions";
 import ClassSetupForm from "./ClassSetupForm";
 import Title from "@/app/adminer/(portal)/components/Title";
 import {ADMIN_PATH, APP_NAME} from "@/lib/constants";
+import { getActiveCoursesForDropdown } from "@/services/courses.service";
+import { getNextBatchByCourseId } from "@/services/classes.service";
 
 export const metadata: Metadata = {
   title: `New Class - ${APP_NAME} Admin`,
@@ -13,11 +13,7 @@ export const metadata: Metadata = {
 
 export default async function ClassCreatePage() {
   const [courses, nextBatchByCourseId] = await Promise.all([
-    prisma.course.findMany({
-      where: { active: true, deletedAt: null },
-      orderBy: { title: "asc" },
-      select: { id: true, title: true },
-    }),
+    getActiveCoursesForDropdown(),
     getNextBatchByCourseId(),
   ]);
 

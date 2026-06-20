@@ -1,27 +1,15 @@
 import type { Metadata } from "next";
-import prisma from "@/lib/prisma";
 import Title from "@/app/adminer/(portal)/components/Title";
 import ActionButton from "@/app/adminer/(portal)/components/ActionButton";
 import { ADMIN_PATH, APP_NAME } from "@/lib/constants";
+import { getStudents } from "@/services/students.service";
 
 export const metadata: Metadata = {
   title: `Students - ${APP_NAME} Admin`,
 };
 
 export default async function StudentsPage() {
-  const students = await prisma.student.findMany({
-    where: { deletedAt: null },
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      code: true,
-      name: true,
-      email: true,
-      phone: true,
-      active: true,
-      _count: { select: { admissions: true } },
-    },
-  });
+  const students = await getStudents();
 
   return (
     <>

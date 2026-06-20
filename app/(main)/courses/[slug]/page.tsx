@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
-import prisma from "@/lib/prisma";
 import EnrollButton from "./components/EnrollButton";
 import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
 import {getClassType} from "@/lib/utils";
@@ -13,19 +12,14 @@ import PlusIcon from "@/app/components/icons/PlusIcon";
 import {Metadata} from "next";
 import ComputerIcon from "@/app/components/icons/ComputerIcon";
 import { APP_NAME } from "@/lib/constants";
+import { getCourseMetaBySlug, getCourseBySlug } from "@/services/courses.service";
 import type { CourseDetailPageProps } from "@/types/courses";
 
 export async function generateMetadata({ params }: CourseDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const course = await prisma.course.findFirst({
-    where: {
-      slug,
-      active: true,
-      deletedAt: null,
-    },
-  });
+  const courseMeta = await getCourseMetaBySlug(slug);
 
-  if (!course) {
+  if (!courseMeta) {
     return {
       title: `Course Not Found - ${APP_NAME}`,
       description: "The requested course could not be found.",
@@ -33,25 +27,9 @@ export async function generateMetadata({ params }: CourseDetailPageProps): Promi
   }
 
   return {
-    title: `${course.title} - ${APP_NAME}`,
-    description: course.description || `Learn ${course.title} at ${APP_NAME}.`,
+    title: `${courseMeta.title} - ${APP_NAME}`,
+    description: courseMeta.description || `Learn ${courseMeta.title} at ${APP_NAME}.`,
   };
-}
-
-async function getCourseBySlug(slug: string) {
-  return prisma.course.findFirst({
-    where: {
-      slug,
-      active: true,
-      deletedAt: null,
-    },
-    include: {
-      classes: {
-        where: { deletedAt: null },
-        orderBy: { startDate: "asc" },
-      },
-    },
-  });
 }
 
 function displayClassDate(date: Date | string) {

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import prisma from "@/lib/prisma";
 import { updateStudent } from "../../actions";
 import StudentSetupForm from "../StudentSetupForm";
 import Title from "@/app/adminer/(portal)/components/Title";
 import { ADMIN_PATH, APP_NAME } from "@/lib/constants";
+import { getStudentMeta, getStudentById } from "@/services/students.service";
 import type { StudentData, StudentSetupPageProps } from "@/types/students";
 
 export async function generateMetadata({
@@ -18,14 +18,11 @@ export async function generateMetadata({
     return { title: `Edit Student - ${APP_NAME} Admin` };
   }
 
-  const student = await prisma.student.findFirst({
-    where: { id: studentId, deletedAt: null },
-    select: { name: true, email: true },
-  });
+  const studentMeta = await getStudentMeta(studentId);
 
   return {
-    title: student
-      ? `Edit ${student.name ?? student.email ?? "Student"} - ${APP_NAME} Admin`
+    title: studentMeta
+      ? `Edit ${studentMeta.name ?? studentMeta.email ?? "Student"} - ${APP_NAME} Admin`
       : `Edit Student - ${APP_NAME} Admin`,
   };
 }
@@ -36,9 +33,7 @@ export default async function StudentEditPage({ params }: StudentSetupPageProps)
 
   if (!Number.isFinite(studentId)) notFound();
 
-  const student = await prisma.student.findFirst({
-    where: { id: studentId, deletedAt: null },
-  });
+  const student = await getStudentById(studentId);
 
   if (!student) notFound();
 

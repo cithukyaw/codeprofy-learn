@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { formatDate, formatPrice, formatTimeRange } from "@/lib/formatter.utils";
 import { getClassType } from "@/lib/utils";
-import prisma from "@/lib/prisma";
 import { updateAdmission, requestPayment } from "../actions";
 import {ADMIN_PATH, ADMISSION_STATUS, APP_NAME} from "@/lib/constants";
 import Title from "@/app/adminer/(portal)/components/Title";
 import type { AdmissionDetailPageProps } from "@/types/admissions";
 import {SubmitButton} from "@/app/adminer/(portal)/components/FormUI";
+import { getAdmissionMeta, getAdmissionById } from "@/services/admissions.service";
 import {PaymentRequestButton} from "@/app/adminer/(portal)/admissions/[admissionId]/PaymentRequestButton";
 
 export async function generateMetadata({ params }: AdmissionDetailPageProps): Promise<Metadata> {
@@ -19,17 +19,11 @@ export async function generateMetadata({ params }: AdmissionDetailPageProps): Pr
     return { title: `Admission - ${APP_NAME} Admin` };
   }
 
-  const admission = await prisma.admission.findFirst({
-    where: { id: admissionId, deletedAt: null },
-    select: {
-      student: { select: { name: true } },
-      class: { select: { course: { select: { title: true } } } },
-    },
-  });
+  const admissionMeta = await getAdmissionMeta(admissionId);
 
   return {
-    title: admission
-      ? `${admission.student.name ?? "Student"} - ${admission.class.course.title}`
+    title: admissionMeta
+      ? `${admissionMeta.student.name ?? "Student"} - ${admissionMeta.class.course.title}`
       : `Admission - ${APP_NAME} Admin`,
   };
 }
@@ -42,17 +36,7 @@ export default async function AdmissionPage({ params }: AdmissionDetailPageProps
     notFound();
   }
 
-  const admission = await prisma.admission.findFirst({
-    where: { id: admissionId, deletedAt: null },
-    include: {
-      student: true,
-      class: {
-        include: {
-          course: true,
-        },
-      },
-    },
-  });
+  const admission = await getAdmissionById(admissionId);
 
   if (!admission) {
     notFound();

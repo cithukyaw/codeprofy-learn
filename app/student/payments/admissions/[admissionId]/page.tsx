@@ -1,12 +1,12 @@
 import Link from "next/link";
 import {notFound, redirect} from "next/navigation";
 import type {Metadata} from "next";
-import prisma from "@/lib/prisma";
 import {auth} from "@/lib/auth";
 import {APP_NAME, PAYMENT_METHODS, STUDENT_PATH} from "@/lib/constants";
 import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
 import {getWeekdays} from "@/lib/datetime.utils";
 import PaymentForm from "./PaymentForm";
+import { getAdmissionForPayment } from "@/services/admissions.service";
 import {PaymentPageProps} from "@/types/students";
 import {existsSync} from "fs";
 import {join} from "path";
@@ -32,35 +32,7 @@ export default async function PaymentPage({ params }: PaymentPageProps) {
     notFound();
   }
 
-  const admission = await prisma.admission.findFirst({
-    where: {
-      id: admissionId,
-      studentId: session.user.studentId,
-      paymentRequest: true,
-      deletedAt: null,
-    },
-    select: {
-      id: true,
-      registeredAt: true,
-      class: {
-        select: {
-          name: true,
-          price: true,
-          type: true,
-          startDate: true,
-          endDate: true,
-          weekdays: true,
-          timeStart: true,
-          timeEnd: true,
-          course: {
-            select: {
-              title: true,
-            },
-          },
-        },
-      }
-    },
-  });
+  const admission = await getAdmissionForPayment(admissionId, session.user.studentId);
 
   if (!admission) {
     notFound();

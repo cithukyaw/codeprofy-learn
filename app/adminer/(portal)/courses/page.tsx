@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import prisma from "@/lib/prisma";
 import { formatPrice } from "@/lib/formatter.utils";
 import Title from "@/app/adminer/(portal)/components/Title";
 import ActionButton from "@/app/adminer/(portal)/components/ActionButton";
@@ -8,25 +7,14 @@ import PlusIcon from "@/app/components/icons/PlusIcon";
 import SyncCourseContentsButton from "@/app/adminer/(portal)/courses/SyncCourseContentsButton";
 import LinkIcon from "@/app/components/icons/LinkIcon";
 import { ADMIN_PATH, APP_NAME } from "@/lib/constants";
+import { getCourses } from "@/services/courses.service";
 
 export const metadata: Metadata = {
   title: `Courses - ${APP_NAME} Admin`,
 };
 
 export default async function CoursesPage() {
-  const courses = await prisma.course.findMany({
-    where: { deletedAt: null },
-    orderBy: { title: "asc" },
-    select: {
-      id:       true,
-      title:    true,
-      slug:     true,
-      duration: true,
-      price:    true,
-      active:   true,
-      _count:   { select: { classes: true } },
-    },
-  });
+  const courses = await getCourses();
 
   return (
     <>

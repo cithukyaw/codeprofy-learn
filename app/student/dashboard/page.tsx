@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import type {Metadata} from "next";
-import prisma from "@/lib/prisma";
 import {auth} from "@/lib/auth";
 import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
 import {getOccurrenceStart} from "@/lib/datetime.utils";
@@ -9,48 +8,13 @@ import {getWeekdays} from "@/lib/datetime.utils";
 import CalendarCard from "./CalendarCard";
 import {ADMISSION_STATUS, UPCOMING_CLASS, APP_NAME, STUDENT_PATH} from "@/lib/constants";
 import {getStudentCourses} from "@/lib/student-courses";
+import { getPaymentRequiredAdmissions, getApprovedAdmissions } from "@/services/admissions.service";
 import {addDays, endOfDay, startOfDay} from "@/lib/datetime.utils";
 
 export const metadata: Metadata = {
   title: `Dashboard - ${APP_NAME}`,
   description: "Student dashboard for courses, upcoming classes, and calendar.",
 };
-
-async function getPaymentRequiredAdmissions(studentId: number) {
-  return prisma.admission.findMany({
-    where: {
-      studentId,
-      deletedAt: null,
-      paymentRequest: true,
-      class: {
-        active: true,
-        deletedAt: null,
-        course: {
-          active: true,
-          deletedAt: null,
-        },
-      },
-    },
-    orderBy: { registeredAt: "desc" },
-    select: {
-      id: true,
-      registeredAt: true,
-      class: {
-        select: {
-          id: true,
-          name: true,
-          price: true,
-          course: {
-            select: {
-              title: true,
-              slug: true,
-            },
-          },
-        },
-      },
-    },
-  });
-}
 
 function getWindowWeekdays(startDate: Date) {
   return Array.from({ length: UPCOMING_CLASS.DAYS }, (_, offset) => addDays(startDate, offset).getDay());
@@ -62,47 +26,7 @@ async function getUpcomingClasses(studentId: number) {
   const windowWeekdays = getWindowWeekdays(today);
   const now = new Date();
 
-  const approvedAdmissions = await prisma.admission.findMany({
-    where: {
-      studentId,
-      deletedAt: null,
-      status: ADMISSION_STATUS.APPROVED,
-      class: {
-        active: true,
-        deletedAt: null,
-        startDate: { not: null, lte: windowEnd },
-        weekdays: { hasSome: windowWeekdays },
-        OR: [
-          { endDate: null },
-          { endDate: { gte: today } },
-        ],
-        course: {
-          active: true,
-          deletedAt: null,
-        },
-      },
-    },
-    select: {
-      id: true,
-      class: {
-        select: {
-          id: true,
-          name: true,
-          startDate: true,
-          endDate: true,
-          weekdays: true,
-          timeStart: true,
-          timeEnd: true,
-          course: {
-            select: {
-              title: true,
-              slug: true,
-            },
-          },
-        },
-      },
-    },
-  });
+  const approvedAdmissions = await getApprovedAdmissions(studentId);
 
   return approvedAdmissions
     .flatMap((admission) => {

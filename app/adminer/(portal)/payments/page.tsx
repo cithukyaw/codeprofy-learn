@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type {Metadata} from "next";
 import type {PaymentStatus} from "@/generated/prisma/enums";
-import prisma from "@/lib/prisma";
 import {ADMIN_PATH, PAYMENT_STATUS, APP_NAME} from "@/lib/constants";
 import Title from "@/app/adminer/(portal)/components/Title";
 import ActionButton from "@/app/adminer/(portal)/components/ActionButton";
 import type { PaymentsPageProps, PaymentStatusFilter } from "@/types/payments";
 import {formatPrice, formatDate, formatDateTime, formatPaymentMethod} from "@/lib/formatter.utils";
 import LinkIcon from "@/app/components/icons/LinkIcon";
+import { getPayments } from "@/services/payments.service";
 
 export const metadata: Metadata = {
   title: `Payments - ${APP_NAME} Admin`,
@@ -38,48 +38,7 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
   const { status: statusParam } = await searchParams;
   const status = normalizeStatus(statusParam);
 
-  const payments = await prisma.payment.findMany({
-    where: {
-      deletedAt: null,
-      ...(status === PAYMENT_STATUS.ALL.toString() ? {} : { status }),
-    },
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      status: true,
-      amount: true,
-      method: true,
-      receipt: true,
-      remarks: true,
-      createdAt: true,
-      admission: {
-        select: {
-          id: true,
-          code: true,
-          student: {
-            select: {
-              code: true,
-              name: true,
-              email: true,
-              phone: true,
-            },
-          },
-          class: {
-            select: {
-              id: true,
-              code: true,
-              name: true,
-              course: {
-                select: {
-                  title: true,
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  });
+  const payments = await getPayments(status as PaymentStatus);
 
   return (
     <>

@@ -3,36 +3,18 @@ import Link from "next/link";
 import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
 import {getClassType} from "@/lib/utils";
 import {getWeekdays} from "@/lib/datetime.utils";
-import prisma from "@/lib/prisma";
 import Title from "@/app/adminer/(portal)/components/Title";
 import { ADMIN_PATH, APP_NAME } from "@/lib/constants";
 import PlusIcon from "@/app/components/icons/PlusIcon";
 import ActionButton from "@/app/adminer/(portal)/components/ActionButton";
+import { getClasses } from "@/services/classes.service";
 
 export const metadata: Metadata = {
   title: `Classes - ${APP_NAME} Admin`,
 };
 
 export default async function ClassesPage() {
-  const classes = await prisma.class.findMany({
-    where: { deletedAt: null },
-    orderBy: { startDate: "desc" },
-    select: {
-      id: true,
-      code: true,
-      name: true,
-      type: true,
-      live_link: true,
-      startDate: true,
-      weekdays: true,
-      timeStart: true,
-      timeEnd: true,
-      price: true,
-      active: true,
-      course: { select: { title: true } },
-      _count: { select: { admissions: true } },
-    },
-  });
+  const classes = await getClasses();
 
   return (
     <>

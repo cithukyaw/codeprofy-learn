@@ -2,8 +2,8 @@
 
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import prisma from "@/lib/prisma";
 import { ADMIN_PATH } from "@/lib/constants";
+import { updateStudent as updateStudentService } from "@/services/students.service";
 import { isUniqueViolation } from "@/lib/utils";
 import type { StudentFormState } from "@/types/students";
 
@@ -72,10 +72,7 @@ export async function updateStudent(
   }
 
   try {
-    await prisma.student.update({
-      where: { id: studentId },
-      data: buildStudentPayload(data),
-    });
+    await updateStudentService(studentId, buildStudentPayload(data));
   } catch (e) {
     if (isUniqueViolation(e)) {
       return { errors: { code: ["This student code is already taken."] } };

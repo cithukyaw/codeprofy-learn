@@ -2,8 +2,8 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { AuthError } from "next-auth";
 import bcrypt from "bcryptjs";
-import prisma from "@/lib/prisma";
 import adminAuthConfig from "@/lib/admin-auth.config";
+import { findAdminByEmail } from "@/services/users.service";
 
 export class InvalidCredentialsError extends AuthError {
   code = "invalid_credentials";
@@ -35,20 +35,7 @@ export const {
 
         if (!email || !password) return null;
 
-        const user = await prisma.user.findFirst({
-          where: {
-            email,
-            role:      "admin",
-            deletedAt: null,
-          },
-          select: {
-            id:       true,
-            name:     true,
-            email:    true,
-            role:     true,
-            password: true,
-          },
-        });
+        const user = await findAdminByEmail(email);
 
         if (!user?.password) throw new InvalidCredentialsError();
 
