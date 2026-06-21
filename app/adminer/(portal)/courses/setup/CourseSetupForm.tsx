@@ -1,12 +1,18 @@
 "use client";
 
-import {useActionState, useCallback, useState} from "react";
+import { useActionState, useEffect, useTransition } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import {ADMIN_PATH} from "@/lib/constants";
-import type {CourseSetupFormProps} from "@/types/courses";
-import {FieldError, FormErrorBanner, inputClass, SubmitButton} from "@/app/adminer/(portal)/components/FormUI";
-import {extractRepoName, slugify} from "@/lib/utils";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ADMIN_PATH } from "@/lib/constants";
+import type { CourseSetupFormProps } from "@/types/courses";
+import { FieldError, FormErrorBanner, inputClass, SubmitButton } from "@/app/adminer/(portal)/components/FormUI";
+import { extractRepoName, slugify } from "@/lib/utils";
+import {
+  courseSetupSchema,
+  type CourseSetupFormValues,
+} from "./courseSetupSchema";
 
 // Quill must run client-side only — SSR is disabled
 const QuillEditor = dynamic(() => import("./QuillEditor"), {
@@ -16,35 +22,94 @@ const QuillEditor = dynamic(() => import("./QuillEditor"), {
   ),
 });
 
+function buildFormData(values: CourseSetupFormValues): FormData {
+  const formData = new FormData();
+
+  formData.set("title", values.title);
+  formData.set("slug", values.slug);
+  formData.set("description", values.description);
+  formData.set("outline", values.outline);
+  formData.set("duration", values.duration);
+  formData.set("price", values.price);
+  formData.set("repo", values.repo ? extractRepoName(values.repo) : "");
+  formData.set("active", values.active.toString());
+
+  if (values.courseId != null) {
+    formData.set("courseId", values.courseId.toString());
+  }
+
+  return formData;
+}
+
+function toFieldErrors(
+  errors: Partial<Record<keyof CourseSetupFormValues, { message?: string }>>
+): Record<string, string[]> | undefined {
+  const result: Record<string, string[]> = {};
+
+  for (const [field, error] of Object.entries(errors)) {
+    if (error?.message) {
+      result[field] = [error.message];
+    }
+  }
+
+  return Object.keys(result).length > 0 ? result : undefined;
+}
+
 /* ── Main form ────────────────────────────────────────────────────────────── */
 
 export default function CourseSetupForm({ courseData, action }: CourseSetupFormProps) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction, isPending] = useActionState(action, {});
+  const [, startTransition] = useTransition();
   const isEdit = !!courseData;
 
-  const [title, setTitle]             = useState(courseData?.title       ?? "");
-  const [slug, setSlug]               = useState(courseData?.slug        ?? "");
-  const [description, setDescription] = useState(courseData?.description ?? "");
-  const [outline, setOutline]         = useState(courseData?.outline     ?? "");
-  const [duration, setDuration]       = useState(courseData?.duration    ?? "");
-  const [price, setPrice]             = useState(courseData?.price       ?? "");
-  const [repo, setRepo]               = useState(courseData?.repo        ?? "");
-  const [active, setActive]           = useState(courseData?.active      ?? true);
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    watch,
+    setError,
+    formState: { errors },
+  } = useForm<CourseSetupFormValues>({
+    resolver: zodResolver(courseSetupSchema),
+    defaultValues: {
+      title: courseData?.title ?? "",
+      slug: courseData?.slug ?? "",
+      description: courseData?.description ?? "",
+      outline: courseData?.outline ?? "",
+      duration: courseData?.duration ?? "",
+      price: courseData?.price ?? "",
+      repo: courseData?.repo ?? "",
+      active: courseData?.active ?? true,
+      courseId: courseData?.id,
+    },
+  });
 
-  // Stable callback so QuillEditor doesn't re-initialize unnecessarily
-  const handleOutlineChange = useCallback((html: string) => {
-    setOutline(html);
-  }, []);
+  const active = watch("active");
+  const repo = watch("repo");
+  const fieldErrors = toFieldErrors(errors);
+
+  useEffect(() => {
+    if (!state.errors) return;
+
+    for (const [field, messages] of Object.entries(state.errors)) {
+      if (messages[0]) {
+        setError(field as keyof CourseSetupFormValues, {
+          type: "server",
+          message: messages[0],
+        });
+      }
+    }
+  }, [state.errors, setError]);
+
+  const onSubmit = handleSubmit((values) => {
+    startTransition(() => {
+      formAction(buildFormData(values));
+    });
+  });
 
   return (
-    <form action={formAction} className="space-y-6">
-      {/* Hidden fields */}
-      {isEdit && (
-        <input type="hidden" name="courseId" value={courseData.id} />
-      )}
-      <input type="hidden" name="active"   value={active.toString()} />
-      <input type="hidden" name="outline"  value={outline} />
-
+    <form onSubmit={onSubmit} className="space-y-6">
       <FormErrorBanner message={state.message} />
 
       <div className="grid gap-6 xl:grid-cols-2">
@@ -65,17 +130,16 @@ export default function CourseSetupForm({ courseData, action }: CourseSetupFormP
                 <input
                   type="text"
                   id="title"
-                  name="title"
-                  value={title}
-                  onChange={(e) => {
-                    setTitle(e.target.value);
-                    setSlug(slugify(e.target.value));
-                  }}
                   maxLength={255}
                   placeholder="e.g. Full-Stack Web Development"
-                  className={inputClass(!!state.errors?.title)}
+                  className={inputClass(!!errors.title)}
+                  {...register("title", {
+                    onChange: (e) => {
+                      setValue("slug", slugify(e.target.value), { shouldValidate: true });
+                    },
+                  })}
                 />
-                <FieldError errors={state.errors} field="title" />
+                <FieldError errors={fieldErrors} field="title" />
               </div>
 
               {/* Slug */}
@@ -86,17 +150,15 @@ export default function CourseSetupForm({ courseData, action }: CourseSetupFormP
                 <input
                   type="text"
                   id="slug"
-                  name="slug"
-                  value={slug}
-                  onChange={(e) => setSlug(e.target.value)}
                   maxLength={255}
                   placeholder="e.g. full-stack-web-development"
-                  className={inputClass(!!state.errors?.slug)}
+                  className={inputClass(!!errors.slug)}
+                  {...register("slug")}
                 />
                 <p className="mt-1 text-xs text-slate-400">
                   Optional. Auto-generated from title. Lowercase letters, numbers, and hyphens only.
                 </p>
-                <FieldError errors={state.errors} field="slug" />
+                <FieldError errors={fieldErrors} field="slug" />
               </div>
 
               {/* Duration */}
@@ -107,14 +169,12 @@ export default function CourseSetupForm({ courseData, action }: CourseSetupFormP
                 <input
                   type="text"
                   id="duration"
-                  name="duration"
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
                   maxLength={100}
                   placeholder="e.g. 8 weeks, 3 months"
-                  className={inputClass(!!state.errors?.duration)}
+                  className={inputClass(!!errors.duration)}
+                  {...register("duration")}
                 />
-                <FieldError errors={state.errors} field="duration" />
+                <FieldError errors={fieldErrors} field="duration" />
               </div>
             </div>
           </section>
@@ -134,23 +194,21 @@ export default function CourseSetupForm({ courseData, action }: CourseSetupFormP
                 <input
                   type="number"
                   id="price"
-                  name="price"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
                   min="0"
                   step="1"
                   placeholder="0"
                   className={`w-full rounded-lg border py-2.5 pr-16 pl-3 text-sm text-slate-950 outline-none transition-colors focus:border-slate-950 ${
-                    state.errors?.price
+                    errors.price
                       ? "border-red-400 bg-red-50 focus:border-red-500"
                       : "border-slate-300 bg-white hover:border-slate-400"
                   }`}
+                  {...register("price")}
                 />
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
                   MMK
                 </span>
               </div>
-              <FieldError errors={state.errors} field="price" />
+              <FieldError errors={fieldErrors} field="price" />
             </div>
           </section>
 
@@ -168,20 +226,21 @@ export default function CourseSetupForm({ courseData, action }: CourseSetupFormP
               <input
                 type="text"
                 id="repo"
-                name="repo"
-                value={repo}
-                onChange={(e) => setRepo(e.target.value)}
-                onBlur={(e) => setRepo(extractRepoName(e.target.value))}
                 maxLength={255}
                 placeholder="course-repo  or  https://github.com/org/course-repo"
-                className={inputClass(!!state.errors?.repo)}
+                className={inputClass(!!errors.repo)}
+                {...register("repo", {
+                  onBlur: (e) => {
+                    setValue("repo", extractRepoName(e.target.value), { shouldValidate: true });
+                  },
+                })}
               />
               {repo && (
                 <p className="mt-1 text-xs text-slate-400">
                   Will save as: <span className="font-medium text-slate-600">{extractRepoName(repo)}</span>
                 </p>
               )}
-              <FieldError errors={state.errors} field="repo" />
+              <FieldError errors={fieldErrors} field="repo" />
             </div>
           </section>
 
@@ -201,7 +260,7 @@ export default function CourseSetupForm({ courseData, action }: CourseSetupFormP
                   type="button"
                   role="switch"
                   aria-checked={active}
-                  onClick={() => setActive((v) => !v)}
+                  onClick={() => setValue("active", !active)}
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 ${
                     active ? "bg-slate-950" : "bg-slate-200"
                   }`}
@@ -238,12 +297,10 @@ export default function CourseSetupForm({ courseData, action }: CourseSetupFormP
             <div className="mt-4">
               <textarea
                 id="description"
-                name="description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
                 rows={10}
                 placeholder="Describe what this course is about and who it is for…"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-950 outline-none transition-colors hover:border-slate-400 focus:border-slate-950"
+                {...register("description")}
               />
             </div>
           </section>
@@ -256,12 +313,18 @@ export default function CourseSetupForm({ courseData, action }: CourseSetupFormP
             </p>
 
             <div className="mt-4">
-              <QuillEditor
-                value={outline}
-                onChange={handleOutlineChange}
-                hasError={!!state.errors?.outline}
+              <Controller
+                name="outline"
+                control={control}
+                render={({ field }) => (
+                  <QuillEditor
+                    value={field.value}
+                    onChange={field.onChange}
+                    hasError={!!errors.outline}
+                  />
+                )}
               />
-              <FieldError errors={state.errors} field="outline" />
+              <FieldError errors={fieldErrors} field="outline" />
             </div>
           </section>
         </div>
@@ -275,7 +338,7 @@ export default function CourseSetupForm({ courseData, action }: CourseSetupFormP
         >
           ← Cancel
         </Link>
-        <SubmitButton noun="Course" isEdit={isEdit} />
+        <SubmitButton noun="Course" isEdit={isEdit} pending={isPending} />
       </div>
     </form>
   );
