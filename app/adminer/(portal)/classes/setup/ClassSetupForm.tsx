@@ -1,14 +1,59 @@
 "use client";
 
-import {useActionState, useState} from "react";
+import { useActionState, useEffect, useTransition } from "react";
 import Link from "next/link";
-import {ADMIN_PATH, CLASS_TYPE, WEEKDAYS} from "@/lib/constants";
-import {generateClassCode, generateClassName, resolveNextBatch,} from "@/lib/class-naming";
-import type {ClassSetupFormProps, ClassTypeKey} from "@/types/classes";
-import {FieldError, FormErrorBanner, inputClass, SubmitButton} from "@/app/adminer/(portal)/components/FormUI";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ADMIN_PATH, CLASS_TYPE, WEEKDAYS } from "@/lib/constants";
+import { generateClassCode, generateClassName, resolveNextBatch } from "@/lib/class-naming";
+import type { ClassSetupFormProps, ClassTypeKey } from "@/types/classes";
+import { FieldError, FormErrorBanner, inputClass, SubmitButton } from "@/app/adminer/(portal)/components/FormUI";
+import { classSetupSchema, type ClassSetupFormValues } from "./classSetupSchema";
 
 function isClassType(value: string): value is ClassTypeKey {
   return value === CLASS_TYPE.ONLINE || value === CLASS_TYPE.OFFLINE;
+}
+
+function buildFormData(values: ClassSetupFormValues): FormData {
+  const formData = new FormData();
+
+  formData.set("courseId", values.courseId.toString());
+  formData.set("type", values.type);
+  formData.set("batch", values.batch.toString());
+  formData.set("code", values.code);
+  formData.set("name", values.name);
+  formData.set("description", values.description ?? "");
+  formData.set("startDate", values.startDate ?? "");
+  formData.set("endDate", values.endDate ?? "");
+  formData.set("timeStart", values.timeStart ?? "");
+  formData.set("timeEnd", values.timeEnd ?? "");
+  formData.set("price", values.price);
+  formData.set("live_link", values.live_link ?? "");
+  formData.set("active", values.active.toString());
+
+  (values.weekdays ?? []).forEach((day) => {
+    formData.append("weekdays", day.toString());
+  });
+
+  if (values.classId != null) {
+    formData.set("classId", values.classId.toString());
+  }
+
+  return formData;
+}
+
+function toFieldErrors(
+  errors: Partial<Record<keyof ClassSetupFormValues, { message?: string }>>
+): Record<string, string[]> | undefined {
+  const result: Record<string, string[]> = {};
+
+  for (const [field, error] of Object.entries(errors)) {
+    if (error?.message) {
+      result[field] = [error.message];
+    }
+  }
+
+  return Object.keys(result).length > 0 ? result : undefined;
 }
 
 export default function ClassSetupForm({
@@ -17,91 +62,100 @@ export default function ClassSetupForm({
   classData,
   action,
 }: ClassSetupFormProps) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction, isPending] = useActionState(action, {});
+  const [, startTransition] = useTransition();
   const isEdit = !!classData;
 
-  const [courseId, setCourseId] = useState(
-    classData?.courseId.toString() ?? ""
-  );
-  const [type, setType] = useState(classData?.type ?? "");
-  const [batch, setBatch] = useState(classData?.batch?.toString() ?? "1");
-  const [code, setCode] = useState(classData?.code ?? "");
-  const [name, setName] = useState(classData?.name ?? "");
-  const [description, setDescription] = useState(classData?.description ?? "");
-  const [startDate, setStartDate] = useState(classData?.startDate ?? "");
-  const [endDate, setEndDate] = useState(classData?.endDate ?? "");
-  const [weekdays, setWeekdays] = useState<number[]>(
-    classData?.weekdays ?? []
-  );
-  const [timeStart, setTimeStart] = useState(classData?.timeStart ?? "");
-  const [timeEnd, setTimeEnd] = useState(classData?.timeEnd ?? "");
-  const [price, setPrice] = useState(classData?.price ?? "");
-  const [liveLink, setLiveLink] = useState(classData?.live_link ?? "");
-  const [active, setActive] = useState(classData?.active ?? true);
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    setError,
+    formState: { errors },
+  } = useForm<ClassSetupFormValues>({
+    resolver: zodResolver(classSetupSchema),
+    defaultValues: {
+      courseId: classData?.courseId ?? 0,
+      type: (classData?.type as ClassTypeKey) ?? "" as ClassTypeKey,
+      batch: classData?.batch ?? 1,
+      code: classData?.code ?? "",
+      name: classData?.name ?? "",
+      description: classData?.description ?? "",
+      startDate: classData?.startDate ?? "",
+      endDate: classData?.endDate ?? "",
+      weekdays: classData?.weekdays ?? [],
+      timeStart: classData?.timeStart ?? "",
+      timeEnd: classData?.timeEnd ?? "",
+      price: classData?.price ?? "",
+      live_link: classData?.live_link ?? "",
+      active: classData?.active ?? true,
+      classId: classData?.id,
+    },
+  });
+
+  const active = watch("active");
+  const courseId = watch("courseId");
+  const type = watch("type");
+  const batch = watch("batch");
+  const weekdays = watch("weekdays") ?? [];
+  const fieldErrors = toFieldErrors(errors);
+
+  /* ── Effects ─────────────────────────────────────────────────────────── */
+
+  useEffect(() => {
+    if (!state.errors) return;
+
+    for (const [field, messages] of Object.entries(state.errors)) {
+      if (messages[0]) {
+        setError(field as keyof ClassSetupFormValues, {
+          type: "server",
+          message: messages[0],
+        });
+      }
+    }
+  }, [state.errors, setError]);
+
+  /* Auto-set batch when course or type changes (create mode only). */
+  useEffect(() => {
+    if (isEdit) return;
+    if (!courseId || !isClassType(type)) return;
+
+    const next = resolveNextBatch(nextBatchByCourseId, courseId, type);
+    setValue("batch", next);
+  }, [courseId, type, isEdit, nextBatchByCourseId, setValue]);
+
+  /* Auto-generate code & name when course / type / batch changes. */
+  useEffect(() => {
+    if (isEdit) return;
+    if (!courseId || !isClassType(type) || !batch) return;
+
+    const course = courses.find((c) => c.id === courseId);
+    if (!course) return;
+
+    setValue("code", generateClassCode(course.title, type, batch));
+    setValue("name", generateClassName(course.title, type, batch));
+  }, [courseId, type, batch, isEdit, courses, setValue]);
+
+  /* ── Handlers ────────────────────────────────────────────────────────── */
 
   const toggleWeekday = (day: number) => {
-    setWeekdays((prev) =>
-      prev.includes(day)
-        ? prev.filter((d) => d !== day)
-        : [...prev, day].sort((a, b) => a - b)
-    );
+    const updated = weekdays.includes(day)
+      ? weekdays.filter((d) => d !== day)
+      : [...weekdays, day].sort((a, b) => a - b);
+    setValue("weekdays", updated);
   };
 
-  const getDefaultBatch = (courseIdValue: string, typeValue: string): number => {
-    if (!courseIdValue || !isClassType(typeValue)) return 1;
-    const id = Number.parseInt(courseIdValue, 10);
-    if (!Number.isFinite(id)) return 1;
-    return resolveNextBatch(nextBatchByCourseId, id, typeValue);
-  };
+  const onSubmit = handleSubmit((values) => {
+    startTransition(() => {
+      formAction(buildFormData(values));
+    });
+  });
 
-  const applyGeneratedFields = (
-    courseIdValue: string,
-    typeValue: string,
-    batchValue: string
-  ) => {
-    const course = courses.find((c) => c.id.toString() === courseIdValue);
-    const batchNum = Number.parseInt(batchValue, 10);
-    if (!course || !isClassType(typeValue) || !Number.isFinite(batchNum) || batchNum < 1) {
-      return;
-    }
-    setCode(generateClassCode(course.title, typeValue, batchNum));
-    setName(generateClassName(course.title, typeValue, batchNum));
-  };
-
-  const applyDefaultBatch = (courseIdValue: string, typeValue: string) => {
-    const nextStr = getDefaultBatch(courseIdValue, typeValue).toString();
-    setBatch(nextStr);
-    applyGeneratedFields(courseIdValue, typeValue, nextStr);
-  };
-
-  const handleCourseChange = (courseIdValue: string) => {
-    setCourseId(courseIdValue);
-    if (!isEdit && courseIdValue) {
-      applyDefaultBatch(courseIdValue, type);
-    }
-  };
-
-  const handleTypeChange = (typeValue: string) => {
-    setType(typeValue);
-    if (!isEdit && courseId && isClassType(typeValue)) {
-      applyDefaultBatch(courseId, typeValue);
-    } else {
-      applyGeneratedFields(courseId, typeValue, batch);
-    }
-  };
-
-  const handleBatchChange = (batchValue: string) => {
-    setBatch(batchValue);
-    applyGeneratedFields(courseId, type, batchValue);
-  };
+  /* ── Render ──────────────────────────────────────────────────────────── */
 
   return (
-    <form action={formAction} className="space-y-6">
-      {isEdit && (
-        <input type="hidden" name="classId" value={classData.id} />
-      )}
-      <input type="hidden" name="active" value={active.toString()} />
-
+    <form onSubmit={onSubmit} className="space-y-6">
       <FormErrorBanner message={state.message} />
 
       <div className="grid gap-6 xl:grid-cols-2">
@@ -120,19 +174,17 @@ export default function ClassSetupForm({
                 </label>
                 <select
                   id="courseId"
-                  name="courseId"
-                  value={courseId}
-                  onChange={(e) => handleCourseChange(e.target.value)}
-                  className={inputClass(!!state.errors?.courseId)}
+                  className={inputClass(!!errors.courseId)}
+                  {...register("courseId", { valueAsNumber: true })}
                 >
-                  <option value="">— Select a course —</option>
+                  <option value={0}>— Select a course —</option>
                   {courses.map((c) => (
-                    <option key={c.id} value={c.id.toString()}>
+                    <option key={c.id} value={c.id}>
                       {c.title}
                     </option>
                   ))}
                 </select>
-                <FieldError errors={state.errors} field="courseId" />
+                <FieldError errors={fieldErrors} field="courseId" />
               </div>
 
               {/* Class Type */}
@@ -140,18 +192,12 @@ export default function ClassSetupForm({
                 <label htmlFor="type" className="text-sm font-semibold text-slate-700">
                   Class Type <span className="text-red-500">*</span>
                 </label>
-                <select
-                  id="type"
-                  name="type"
-                  value={type}
-                  onChange={(e) => handleTypeChange(e.target.value)}
-                  className={inputClass(!!state.errors?.type)}
-                >
+                <select id="type" className={inputClass(!!errors.type)} {...register("type")}>
                   <option value="">— Select type —</option>
                   <option value={CLASS_TYPE.ONLINE}>Online</option>
                   <option value={CLASS_TYPE.OFFLINE}>In-person</option>
                 </select>
-                <FieldError errors={state.errors} field="type" />
+                <FieldError errors={fieldErrors} field="type" />
               </div>
 
               {/* Batch */}
@@ -162,17 +208,15 @@ export default function ClassSetupForm({
                 <input
                   type="number"
                   id="batch"
-                  name="batch"
-                  value={batch}
-                  onChange={(e) => handleBatchChange(e.target.value)}
                   min={1}
                   step={1}
-                  className={inputClass(!!state.errors?.batch)}
+                  className={inputClass(!!errors.batch)}
+                  {...register("batch", { valueAsNumber: true })}
                 />
                 <p className="mt-1 text-xs text-slate-400">
                   Defaults to the next batch number for the selected course. Updates class code and name.
                 </p>
-                <FieldError errors={state.errors} field="batch" />
+                <FieldError errors={fieldErrors} field="batch" />
               </div>
 
               {/* Code */}
@@ -183,15 +227,17 @@ export default function ClassSetupForm({
                 <input
                   type="text"
                   id="code"
-                  name="code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
                   maxLength={25}
                   placeholder="e.g. WDSC-ON-1"
-                  className={inputClass(!!state.errors?.code)}
+                  className={inputClass(!!errors.code)}
+                  {...register("code", {
+                    onChange: (e) => {
+                      setValue("code", e.target.value.toUpperCase());
+                    },
+                  })}
                 />
                 <p className="mt-1 text-xs text-slate-400">Up to 25 characters. Must be unique.</p>
-                <FieldError errors={state.errors} field="code" />
+                <FieldError errors={fieldErrors} field="code" />
               </div>
 
               {/* Name */}
@@ -202,14 +248,12 @@ export default function ClassSetupForm({
                 <input
                   type="text"
                   id="name"
-                  name="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
                   maxLength={255}
                   placeholder="e.g. Web Development Starter Course (Online): Batch 1"
-                  className={inputClass(!!state.errors?.name)}
+                  className={inputClass(!!errors.name)}
+                  {...register("name")}
                 />
-                <FieldError errors={state.errors} field="name" />
+                <FieldError errors={fieldErrors} field="name" />
               </div>
             </div>
           </section>
@@ -221,12 +265,10 @@ export default function ClassSetupForm({
             <div className="mt-4">
               <textarea
                 id="description"
-                name="description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
                 rows={5}
                 placeholder="Describe what students can expect from this class..."
                 className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-950 outline-none transition-colors hover:border-slate-400 focus:border-slate-950"
+                {...register("description")}
               />
             </div>
           </section>
@@ -245,23 +287,21 @@ export default function ClassSetupForm({
                   <input
                     type="number"
                     id="price"
-                    name="price"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
                     min="0"
                     step="1"
                     placeholder="0"
                     className={`w-full rounded-lg border py-2.5 pr-16 pl-3 text-sm text-slate-950 outline-none transition-colors focus:border-slate-950 ${
-                      state.errors?.price
+                      errors.price
                         ? "border-red-400 bg-red-50 focus:border-red-500"
                         : "border-slate-300 bg-white hover:border-slate-400"
                     }`}
+                    {...register("price")}
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
                     MMK
                   </span>
                 </div>
-                <FieldError errors={state.errors} field="price" />
+                <FieldError errors={fieldErrors} field="price" />
               </div>
 
               {/* Live Link */}
@@ -272,12 +312,10 @@ export default function ClassSetupForm({
                 <input
                   type="url"
                   id="live_link"
-                  name="live_link"
-                  value={liveLink}
-                  onChange={(e) => setLiveLink(e.target.value)}
                   maxLength={255}
                   placeholder="https://meet.google.com/..."
                   className={inputClass(false)}
+                  {...register("live_link")}
                 />
                 <p className="mt-1 text-xs text-slate-400">Optional. Used for online classes.</p>
               </div>
@@ -303,12 +341,10 @@ export default function ClassSetupForm({
                   <input
                     type="date"
                     id="startDate"
-                    name="startDate"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className={inputClass(!!state.errors?.startDate)}
+                    className={inputClass(!!errors.startDate)}
+                    {...register("startDate")}
                   />
-                  <FieldError errors={state.errors} field="startDate" />
+                  <FieldError errors={fieldErrors} field="startDate" />
                 </div>
                 <div>
                   <label htmlFor="endDate" className="text-sm font-semibold text-slate-700">
@@ -317,12 +353,10 @@ export default function ClassSetupForm({
                   <input
                     type="date"
                     id="endDate"
-                    name="endDate"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className={inputClass(!!state.errors?.endDate)}
+                    className={inputClass(!!errors.endDate)}
+                    {...register("endDate")}
                   />
-                  <FieldError errors={state.errors} field="endDate" />
+                  <FieldError errors={fieldErrors} field="endDate" />
                 </div>
               </div>
 
@@ -335,10 +369,8 @@ export default function ClassSetupForm({
                   <input
                     type="time"
                     id="timeStart"
-                    name="timeStart"
-                    value={timeStart}
-                    onChange={(e) => setTimeStart(e.target.value)}
                     className={inputClass(false)}
+                    {...register("timeStart")}
                   />
                 </div>
                 <div>
@@ -348,10 +380,8 @@ export default function ClassSetupForm({
                   <input
                     type="time"
                     id="timeEnd"
-                    name="timeEnd"
-                    value={timeEnd}
-                    onChange={(e) => setTimeEnd(e.target.value)}
                     className={inputClass(false)}
+                    {...register("timeEnd")}
                   />
                 </div>
               </div>
@@ -374,24 +404,17 @@ export default function ClassSetupForm({
                       >
                         <input
                           type="checkbox"
-                          name="weekdays"
                           value={value}
                           checked={checked}
                           onChange={() => toggleWeekday(value)}
                           className="h-4 w-4 rounded border-slate-300 accent-slate-950"
                         />
                         <span className="text-sm text-slate-700">{label}</span>
-                        {value === 0 && (
-                          <span className="ml-auto text-xs text-slate-400">0</span>
-                        )}
-                        {value === 6 && (
-                          <span className="ml-auto text-xs text-slate-400">6</span>
-                        )}
                       </label>
                     );
                   })}
                 </div>
-                <FieldError errors={state.errors} field="weekdays" />
+                <FieldError errors={fieldErrors} field="weekdays" />
               </div>
             </div>
           </section>
@@ -412,7 +435,7 @@ export default function ClassSetupForm({
                   type="button"
                   role="switch"
                   aria-checked={active}
-                  onClick={() => setActive((v) => !v)}
+                  onClick={() => setValue("active", !active)}
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 ${
                     active ? "bg-slate-950" : "bg-slate-200"
                   }`}
@@ -445,7 +468,7 @@ export default function ClassSetupForm({
         >
           ← Cancel
         </Link>
-        <SubmitButton noun="Class" isEdit={isEdit} />
+        <SubmitButton noun="Class" isEdit={isEdit} pending={isPending} />
       </div>
     </form>
   );

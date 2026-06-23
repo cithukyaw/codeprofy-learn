@@ -1,23 +1,86 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useTransition } from "react";
 import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { ADMIN_PATH } from "@/lib/constants";
 import type { StudentSetupFormProps } from "@/types/students";
 import { SubmitButton, FieldError, inputClass, FormErrorBanner } from "@/app/adminer/(portal)/components/FormUI";
+import { studentSetupSchema, type StudentSetupFormValues } from "./studentSetupSchema";
+
+function buildFormData(values: StudentSetupFormValues): FormData {
+  const formData = new FormData();
+
+  formData.set("studentId", values.studentId.toString());
+  formData.set("code", values.code);
+  formData.set("name", values.name);
+  formData.set("phone", values.phone ?? "");
+  formData.set("active", values.active.toString());
+
+  return formData;
+}
+
+function toFieldErrors(
+  errors: Partial<Record<keyof StudentSetupFormValues, { message?: string }>>
+): Record<string, string[]> | undefined {
+  const result: Record<string, string[]> = {};
+
+  for (const [field, error] of Object.entries(errors)) {
+    if (error?.message) {
+      result[field] = [error.message];
+    }
+  }
+
+  return Object.keys(result).length > 0 ? result : undefined;
+}
 
 export default function StudentSetupForm({ studentData, action }: StudentSetupFormProps) {
-  const [state, formAction] = useActionState(action, {});
-  const [code, setCode] = useState(studentData.code);
-  const [name, setName] = useState(studentData.name ?? "");
-  const [phone, setPhone] = useState(studentData.phone ?? "");
-  const [active, setActive] = useState(studentData.active);
+  const [state, formAction, isPending] = useActionState(action, {});
+  const [, startTransition] = useTransition();
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    setError,
+    formState: { errors },
+  } = useForm<StudentSetupFormValues>({
+    resolver: zodResolver(studentSetupSchema),
+    defaultValues: {
+      studentId: studentData.id,
+      code: studentData.code,
+      name: studentData.name ?? "",
+      phone: studentData.phone ?? "",
+      active: studentData.active,
+    },
+  });
+
+  const active = watch("active");
+  const fieldErrors = toFieldErrors(errors);
+
+  useEffect(() => {
+    if (!state.errors) return;
+
+    for (const [field, messages] of Object.entries(state.errors)) {
+      if (messages[0]) {
+        setError(field as keyof StudentSetupFormValues, {
+          type: "server",
+          message: messages[0],
+        });
+      }
+    }
+  }, [state.errors, setError]);
+
+  const onSubmit = handleSubmit((values) => {
+    startTransition(() => {
+      formAction(buildFormData(values));
+    });
+  });
 
   return (
-    <form action={formAction} className="space-y-6">
-      <input type="hidden" name="studentId" value={studentData.id} />
-      <input type="hidden" name="active" value={active.toString()} />
-
+    <form onSubmit={onSubmit} className="space-y-6">
       <FormErrorBanner message={state.message} />
 
       <div className="grid gap-6 xl:grid-cols-2">
@@ -32,7 +95,6 @@ export default function StudentSetupForm({ studentData, action }: StudentSetupFo
               <input
                 type="email"
                 id="email"
-                name="email"
                 value={studentData.email ?? ""}
                 readOnly
                 aria-readonly="true"
@@ -49,15 +111,17 @@ export default function StudentSetupForm({ studentData, action }: StudentSetupFo
               <input
                 type="text"
                 id="code"
-                name="code"
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
                 maxLength={6}
                 placeholder="e.g. ABC123"
-                className={inputClass(!!state.errors?.code)}
+                className={inputClass(!!errors.code)}
+                {...register("code", {
+                  onChange: (e) => {
+                    setValue("code", e.target.value.toUpperCase());
+                  },
+                })}
               />
               <p className="mt-1 text-xs text-slate-400">Exactly 6 letters or numbers. Must be unique.</p>
-              <FieldError errors={state.errors} field="code" />
+              <FieldError errors={fieldErrors} field="code" />
             </div>
 
             <div>
@@ -67,14 +131,12 @@ export default function StudentSetupForm({ studentData, action }: StudentSetupFo
               <input
                 type="text"
                 id="name"
-                name="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
                 maxLength={100}
                 placeholder="Student name"
-                className={inputClass(!!state.errors?.name)}
+                className={inputClass(!!errors.name)}
+                {...register("name")}
               />
-              <FieldError errors={state.errors} field="name" />
+              <FieldError errors={fieldErrors} field="name" />
             </div>
 
             <div>
@@ -84,14 +146,12 @@ export default function StudentSetupForm({ studentData, action }: StudentSetupFo
               <input
                 type="tel"
                 id="phone"
-                name="phone"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
                 maxLength={100}
                 placeholder="Phone number"
-                className={inputClass(!!state.errors?.phone)}
+                className={inputClass(!!errors.phone)}
+                {...register("phone")}
               />
-              <FieldError errors={state.errors} field="phone" />
+              <FieldError errors={fieldErrors} field="phone" />
             </div>
           </div>
         </section>
@@ -111,7 +171,7 @@ export default function StudentSetupForm({ studentData, action }: StudentSetupFo
                 type="button"
                 role="switch"
                 aria-checked={active}
-                onClick={() => setActive((v) => !v)}
+                onClick={() => setValue("active", !active)}
                 className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 ${
                   active ? "bg-slate-950" : "bg-slate-200"
                 }`}
@@ -142,7 +202,7 @@ export default function StudentSetupForm({ studentData, action }: StudentSetupFo
         >
           ← Cancel
         </Link>
-        <SubmitButton noun="Student" isEdit={true} />
+        <SubmitButton noun="Student" isEdit={true} pending={isPending} />
       </div>
     </form>
   );

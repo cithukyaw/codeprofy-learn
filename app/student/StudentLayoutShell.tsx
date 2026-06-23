@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { MenuItem } from "@/types/admin";
 import StudentSidebarNav from "./StudentSidebarNav";
+import {STUDENT_PATH} from "@/lib/constants";
 
 type StudentLayoutShellProps = {
   studentName: string;
@@ -40,7 +41,7 @@ export default function StudentLayoutShell({
           isSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        <Link href="/dashboard" className="mb-8 flex items-center gap-3" onClick={closeSidebar}>
+        <Link href={`/${STUDENT_PATH}settings`} className="mb-8 flex items-center gap-3" onClick={closeSidebar}>
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-500 text-lg font-bold text-slate-950 shadow-lg shadow-teal-500/20">
             {studentName.slice(0, 1).toUpperCase()}
           </div>

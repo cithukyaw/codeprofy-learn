@@ -3,13 +3,13 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { formatDate, formatPrice, formatTimeRange } from "@/lib/formatter.utils";
 import { getClassType } from "@/lib/utils";
-import { updateAdmission, requestPayment } from "../actions";
-import {ADMIN_PATH, ADMISSION_STATUS, APP_NAME} from "@/lib/constants";
+import { requestPayment } from "../actions";
+import {ADMIN_PATH, APP_NAME} from "@/lib/constants";
 import Title from "@/app/adminer/(portal)/components/Title";
 import type { AdmissionDetailPageProps } from "@/types/admissions";
-import {SubmitButton} from "@/app/adminer/(portal)/components/FormUI";
 import { getAdmissionMeta, getAdmissionById } from "@/services/admissions.service";
 import {PaymentRequestButton} from "@/app/adminer/(portal)/admissions/[admissionId]/PaymentRequestButton";
+import {AdmissionReviewForm} from "@/app/adminer/(portal)/admissions/[admissionId]/AdmissionReviewForm";
 
 export async function generateMetadata({ params }: AdmissionDetailPageProps): Promise<Metadata> {
   const { admissionId: admissionIdParam } = await params;
@@ -148,39 +148,11 @@ export default async function AdmissionPage({ params }: AdmissionDetailPageProps
         <div className="space-y-6">
           <aside className="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <h2 className="text-lg font-bold text-slate-950">Review</h2>
-            <form action={updateAdmission} className="mt-5 space-y-5">
-              <input type="hidden" name="admissionId" value={admission.id} />
-              <div>
-                <label htmlFor="status" className="text-sm font-semibold text-slate-700">
-                  Status
-                </label>
-                <select
-                  id="status"
-                  name="status"
-                  defaultValue={admission.status}
-                  className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold capitalize text-slate-950 outline-none transition-colors focus:border-slate-950"
-                >
-                  <option value={ADMISSION_STATUS.PENDING}>Pending</option>
-                  <option value={ADMISSION_STATUS.APPROVED}>Approved</option>
-                  <option value={ADMISSION_STATUS.CANCELLED}>Cancelled</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="remarks" className="text-sm font-semibold text-slate-700">
-                  Remarks
-                </label>
-                <textarea
-                  id="remarks"
-                  name="remarks"
-                  defaultValue={admission.remarks ?? ""}
-                  rows={6}
-                  className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-950 outline-none transition-colors focus:border-slate-950"
-                />
-              </div>
-              <div className="flex items-stretch flex-col">
-                <SubmitButton noun="Admission" isEdit={true} />
-              </div>
-            </form>
+            <AdmissionReviewForm
+              admissionId={admission.id}
+              defaultStatus={admission.status}
+              defaultRemarks={admission.remarks}
+            />
           </aside>
           {!admission.paymentRequest && (
             <form action={requestPayment}>

@@ -1,8 +1,39 @@
 "use client";
 
-import {startTransition, useActionState, useState} from "react";
-import type {StudentPaymentFormProps} from "@/types/students";
-import {formatPrice} from "@/lib/formatter.utils";
+import { startTransition, useActionState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { StudentPaymentFormProps } from "@/types/students";
+import { formatPrice } from "@/lib/formatter.utils";
+import { paymentSchema, type PaymentFormValues } from "./paymentSchema";
+
+function buildFormData(values: PaymentFormValues): FormData {
+  const formData = new FormData();
+
+  formData.set("admissionId", values.admissionId.toString());
+  formData.set("method", values.method);
+  formData.set("remarks", values.remarks ?? "");
+
+  if (values.receipt) {
+    formData.set("receipt", values.receipt);
+  }
+
+  return formData;
+}
+
+const inputClass = (hasError: boolean): string =>
+  `mt-2 w-full rounded-lg border bg-slate-950 px-3 py-2 text-sm text-white outline-none transition-colors ${
+    hasError
+      ? "border-red-400 bg-red-50 focus:border-red-500"
+      : "border-white/10 focus:border-amber-300"
+  }`;
+
+const selectClass = (hasError: boolean): string =>
+  `mt-2 w-full rounded-lg border bg-slate-950 px-3 py-2 text-sm font-semibold text-white outline-none transition-colors ${
+    hasError
+      ? "border-red-400 bg-red-50 focus:border-red-500"
+      : "border-white/10 focus:border-amber-300"
+  }`;
 
 export default function PaymentForm({
   action,
@@ -13,26 +44,48 @@ export default function PaymentForm({
   qrCodes,
 }: StudentPaymentFormProps) {
   const [state, formAction, pending] = useActionState(action, {});
-  const [selectedMethod, setSelectedMethod] = useState("");
-  const [remarks, setRemarks] = useState("");
 
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    setError,
+    formState: { errors },
+  } = useForm<PaymentFormValues>({
+    resolver: zodResolver(paymentSchema),
+    defaultValues: {
+      admissionId,
+      method: "",
+      remarks: "",
+    },
+  });
+
+  const selectedMethod = watch("method");
   const accountNumber = selectedMethod ? accountInfo[selectedMethod] : "";
   const hasQrCode = selectedMethod ? qrCodes[selectedMethod] : false;
 
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
+  useEffect(() => {
+    if (!state.errors) return;
 
-        const formData = new FormData(e.currentTarget);
-        startTransition(() => {
-          formAction(formData);
+    for (const [field, messages] of Object.entries(state.errors)) {
+      if (messages[0]) {
+        setError(field as keyof PaymentFormValues, {
+          type: "server",
+          message: messages[0],
         });
-      }}
-      className="mt-6 space-y-5"
-    >
-      <input type="hidden" name="admissionId" value={admissionId} />
+      }
+    }
+  }, [state.errors, setError]);
 
+  const onSubmit = handleSubmit((values) => {
+    startTransition(() => {
+      formAction(buildFormData(values));
+    });
+  });
+
+  return (
+    <form onSubmit={onSubmit} className="mt-6 space-y-5">
       <div>
         <div className="text-sm font-semibold text-slate-200">Amount</div>
         <div className="mt-1 text-lg font-bold text-amber-300">{formatPrice(amount)}</div>
@@ -44,10 +97,8 @@ export default function PaymentForm({
         </label>
         <select
           id="method"
-          name="method"
-          value={selectedMethod}
-          onChange={(e) => setSelectedMethod(e.target.value)}
-          className={`mt-2 w-full rounded-lg border bg-slate-950 px-3 py-2 text-sm font-semibold text-white outline-none transition-colors ${state?.errors?.method ? 'border-red-400 bg-red-50 focus:border-red-500' : 'border-white/10 focus:border-amber-300'}`}
+          className={selectClass(!!errors.method)}
+          {...register("method")}
         >
           <option value="">-- Select Payment Method --</option>
           {paymentMethods.map((pm) => (
@@ -57,8 +108,8 @@ export default function PaymentForm({
             <option value="cash">Cash</option>
           }
         </select>
-        {state?.errors?.method && (
-          <p className="mt-1 text-sm text-red-400">{state.errors.method[0]}</p>
+        {errors.method && (
+          <p className="mt-1 text-sm text-red-400">{errors.method.message}</p>
         )}
       </div>
 
@@ -96,13 +147,16 @@ export default function PaymentForm({
         </label>
         <input
           id="receipt"
-          name="receipt"
           type="file"
           accept="image/*,.pdf"
-          className={`mt-2 w-full rounded-lg border bg-slate-950 px-3 py-2 text-sm text-white outline-none transition-colors file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-amber-400 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-slate-950 ${state?.errors?.receipt ? 'border-red-400 bg-red-50 focus:border-red-500' : 'border-white/10 focus:border-amber-300'}`}
+          className={`mt-2 w-full rounded-lg border bg-slate-950 px-3 py-2 text-sm text-white outline-none transition-colors file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-amber-400 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-slate-950 ${errors.receipt ? 'border-red-400 bg-red-50 focus:border-red-500' : 'border-white/10 focus:border-amber-300'}`}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            setValue("receipt", file ?? undefined, { shouldValidate: !!file });
+          }}
         />
-        {state?.errors?.receipt && (
-          <p className="mt-1 text-sm text-red-400">{state.errors.receipt[0]}</p>
+        {errors.receipt && (
+          <p className="mt-1 text-sm text-red-400">{errors.receipt.message}</p>
         )}
       </div>
 
@@ -112,12 +166,10 @@ export default function PaymentForm({
         </label>
         <textarea
           id="remarks"
-          name="remarks"
-          value={remarks}
-          onChange={(e) => setRemarks(e.target.value)}
           rows={5}
           placeholder="Add any notes for the admin team"
           className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition-colors placeholder:text-slate-500 focus:border-amber-300"
+          {...register("remarks")}
         />
       </div>
 

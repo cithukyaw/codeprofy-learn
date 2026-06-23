@@ -14,19 +14,22 @@ const statuses: PaymentStatus[] = [
   PAYMENT_STATUS.CANCELLED
 ] as const;
 
-export async function updatePayment(formData: FormData) {
+export async function updatePayment(
+  _prev: unknown,
+  formData: FormData
+): Promise<{ error?: string } | null> {
   const paymentId = Number.parseInt(String(formData.get("paymentId") ?? ""), 10);
   const status = String(formData.get("status") ?? "");
   const adminNotes = String(formData.get("admin_notes") ?? "").trim();
 
   if (!Number.isFinite(paymentId) || !statuses.includes(status as PaymentStatus)) {
-    notFound();
+    return { error: "Invalid payment or status." };
   }
 
   const payment = await getPaymentWithAdmission(paymentId);
 
   if (!payment) {
-    notFound();
+    return { error: "Payment not found." };
   }
 
   await updatePaymentService(paymentId, status as PaymentStatus, adminNotes);
