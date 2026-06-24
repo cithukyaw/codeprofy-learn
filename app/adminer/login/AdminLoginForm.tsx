@@ -5,13 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { adminLoginSchema, type AdminLoginFormValues } from "./loginSchema";
 import { adminLogin } from "./actions";
-
-const inputClass = (hasError: boolean): string =>
-  `w-full rounded-xl border bg-white px-4 py-2.5 text-sm outline-none placeholder:text-slate-400 transition-colors focus:ring-2 ${
-    hasError
-      ? "border-red-400 bg-red-50 text-red-900 focus:border-red-500 focus:ring-red-500/20"
-      : "border-slate-300 text-slate-900 focus:border-slate-950 focus:ring-slate-950/10"
-  }`;
+import { inputClass } from "@/app/adminer/(portal)/components/FormUI";
 
 export function AdminLoginForm({ callbackUrl }: { callbackUrl?: string }) {
   const [state, formAction, isPending] = useActionState(adminLogin, {} as Record<string, never>);

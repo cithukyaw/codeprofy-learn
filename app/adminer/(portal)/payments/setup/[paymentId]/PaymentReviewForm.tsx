@@ -6,13 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { PAYMENT_STATUS } from "@/lib/constants";
 import { updatePayment } from "../../actions";
 import { paymentReviewSchema, type PaymentReviewFormValues } from "./paymentReviewSchema";
-
-const inputClass = (hasError: boolean): string =>
-  `mt-2 w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none transition-colors focus:border-slate-950 ${
-    hasError
-      ? "border-red-400 bg-red-50 focus:border-red-500"
-      : "border-slate-300 text-slate-950"
-  }`;
+import { inputClass } from "@/app/adminer/(portal)/components/FormUI";
 
 type Props = {
   paymentId: number;

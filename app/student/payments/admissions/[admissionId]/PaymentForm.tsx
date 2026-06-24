@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { StudentPaymentFormProps } from "@/types/students";
 import { formatPrice } from "@/lib/formatter.utils";
 import { paymentSchema, type PaymentFormValues } from "./paymentSchema";
+import {inputClass} from "@/lib/utils";
 
 function buildFormData(values: PaymentFormValues): FormData {
   const formData = new FormData();
@@ -20,20 +21,6 @@ function buildFormData(values: PaymentFormValues): FormData {
 
   return formData;
 }
-
-const inputClass = (hasError: boolean): string =>
-  `mt-2 w-full rounded-lg border bg-slate-950 px-3 py-2 text-sm text-white outline-none transition-colors ${
-    hasError
-      ? "border-red-400 bg-red-50 focus:border-red-500"
-      : "border-white/10 focus:border-amber-300"
-  }`;
-
-const selectClass = (hasError: boolean): string =>
-  `mt-2 w-full rounded-lg border bg-slate-950 px-3 py-2 text-sm font-semibold text-white outline-none transition-colors ${
-    hasError
-      ? "border-red-400 bg-red-50 focus:border-red-500"
-      : "border-white/10 focus:border-amber-300"
-  }`;
 
 export default function PaymentForm({
   action,
@@ -97,7 +84,7 @@ export default function PaymentForm({
         </label>
         <select
           id="method"
-          className={selectClass(!!errors.method)}
+          className={inputClass(!!errors.method)}
           {...register("method")}
         >
           <option value="">-- Select Payment Method --</option>

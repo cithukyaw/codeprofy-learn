@@ -5,15 +5,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ADMISSION_STATUS } from "@/lib/constants";
 import { updateAdmission } from "../actions";
-import { SubmitButton } from "@/app/adminer/(portal)/components/FormUI";
+import { inputClass, SubmitButton } from "@/app/adminer/(portal)/components/FormUI";
 import { admissionReviewSchema, type AdmissionReviewFormValues } from "./admissionReviewSchema";
-
-const inputClass = (hasError: boolean): string =>
-  `mt-2 w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none transition-colors focus:border-slate-950 ${
-    hasError
-      ? "border-red-400 bg-red-50 focus:border-red-500"
-      : "border-slate-300 text-slate-950"
-  }`;
 
 type Props = {
   admissionId: number;

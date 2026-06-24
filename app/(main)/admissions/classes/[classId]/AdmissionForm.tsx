@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { submitAdmission } from "./actions";
 import type { AdmissionFormProps } from "@/types/admissions";
 import { admissionSchema, type AdmissionFormValues } from "./admissionSchema";
+import { inputClass } from "@/lib/utils";
 
 function buildFormData(values: AdmissionFormValues): FormData {
   const formData = new FormData();
@@ -16,13 +17,6 @@ function buildFormData(values: AdmissionFormValues): FormData {
 
   return formData;
 }
-
-const inputClass = (hasError: boolean): string =>
-  `w-full rounded-lg border bg-slate-900/60 px-4 py-3 text-slate-100 placeholder:text-slate-600 outline-none transition-colors focus:ring-1 ${
-    hasError
-      ? "border-red-500/50 focus:border-red-500/50 focus:ring-red-500/30"
-      : "border-white/10 focus:border-teal-500/50 focus:ring-teal-500/30"
-  }`;
 
 export default function AdmissionForm({
   classId,
