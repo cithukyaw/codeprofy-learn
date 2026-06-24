@@ -5,20 +5,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { StudentSettingsFormProps } from "@/types/students";
 import { settingsSchema, type SettingsFormValues } from "./settingsSchema";
+import { inputClass } from "@/lib/utils";
 
 function buildFormData(values: SettingsFormValues): FormData {
   const formData = new FormData();
   formData.set("name", values.name);
   formData.set("phone", values.phone);
   return formData;
-}
-
-function inputClass(hasError: boolean): string {
-  return `mt-2 w-full rounded-lg border bg-slate-950 px-3 py-2 text-sm text-white outline-none transition-colors ${
-    hasError
-      ? "border-red-400 bg-red-50 focus:border-red-500"
-      : "border-white/10 focus:border-amber-300"
-  }`;
 }
 
 export default function SettingsForm({ action, code, email, name, phone }: StudentSettingsFormProps) {
