@@ -68,6 +68,21 @@ export async function getStudentClassAdmission(studentId: number, classId: numbe
   });
 }
 
+export async function getStudentEnrolledClassIds(studentId: number, classIds: number[]) {
+  if (classIds.length === 0) return [];
+
+  const admissions = await prisma.admission.findMany({
+    where: {
+      studentId,
+      classId: { in: classIds },
+      deletedAt: null,
+    },
+    select: { classId: true },
+  });
+
+  return admissions.map((a) => a.classId);
+}
+
 export async function getPaymentRequiredAdmissions(studentId: number) {
   return prisma.admission.findMany({
     where: {

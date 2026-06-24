@@ -8,10 +8,11 @@ import CalendarIcon from "@/app/components/icons/CalendarIcon";
 import ClockIcon from "@/app/components/icons/ClockIcon";
 import DollarIcon from "@/app/components/icons/DollarIcon";
 import LeftArrowIcon from "@/app/components/icons/LeftArrowIcon";
-import PlusIcon from "@/app/components/icons/PlusIcon";
 import {Metadata} from "next";
 import ComputerIcon from "@/app/components/icons/ComputerIcon";
 import { APP_NAME } from "@/lib/constants";
+import { auth } from "@/lib/auth";
+import { getStudentEnrolledClassIds } from "@/services/admissions.service";
 import { getCourseMetaBySlug, getCourseBySlug } from "@/services/courses.service";
 import type { CourseDetailPageProps } from "@/types/courses";
 
@@ -55,6 +56,14 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
   if (!course) {
     notFound();
   }
+
+  const session = await auth();
+  const classIds = course.classes.map((c) => c.id);
+  const enrolledClassIds = new Set(
+    session?.user?.studentId
+      ? await getStudentEnrolledClassIds(session.user.studentId, classIds)
+      : [],
+  );
 
   return (
     <>
@@ -113,6 +122,11 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
               course.classes.length === 1 ? course.classes[0].id : undefined
             }
             availableClasses={course.classes.length}
+            isEnrolled={
+              course.classes.length === 1
+                ? enrolledClassIds.has(course.classes[0].id)
+                : false
+            }
           />
           <Link
             href="/#courses"
@@ -175,6 +189,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                     classId={course.classes[0].id}
                     availableClasses={course.classes.length}
                     variant="full"
+                    isEnrolled={enrolledClassIds.has(course.classes[0].id)}
                   />
                 </>
               )}
@@ -262,6 +277,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                           availableClasses={1}
                           caption="Enroll For This Class"
                           variant="full"
+                          isEnrolled={enrolledClassIds.has(classItem.id)}
                         />
                       ) : (
                         <button
