@@ -7,14 +7,9 @@ import { PAYMENT_STATUS } from "@/lib/constants";
 import { updatePayment } from "../../actions";
 import { paymentReviewSchema, type PaymentReviewFormValues } from "./paymentReviewSchema";
 import { inputClass } from "@/app/adminer/(portal)/components/FormUI";
+import { PaymentReviewFormProps } from "@/types/payments";
 
-type Props = {
-  paymentId: number;
-  defaultStatus: string;
-  defaultAdminNotes: string | null;
-};
-
-export function PaymentReviewForm({ paymentId, defaultStatus, defaultAdminNotes }: Props) {
+export function PaymentReviewForm({ paymentId, defaultStatus, defaultAdminNotes }: PaymentReviewFormProps) {
   const [state, formAction, isPending] = useActionState(updatePayment, {} as Record<string, never>);
   const [, startTransitionLocal] = useTransition();
 

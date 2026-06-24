@@ -7,14 +7,9 @@ import { ADMISSION_STATUS } from "@/lib/constants";
 import { updateAdmission } from "../actions";
 import { inputClass, SubmitButton } from "@/app/adminer/(portal)/components/FormUI";
 import { admissionReviewSchema, type AdmissionReviewFormValues } from "./admissionReviewSchema";
+import { AdmissionReviewFormProps } from "@/types/admissions";
 
-type Props = {
-  admissionId: number;
-  defaultStatus: string;
-  defaultRemarks: string | null;
-};
-
-export function AdmissionReviewForm({ admissionId, defaultStatus, defaultRemarks }: Props) {
+export function AdmissionReviewForm({ admissionId, defaultStatus, defaultRemarks }: AdmissionReviewFormProps) {
   const [state, formAction, isPending] = useActionState(updateAdmission, {} as Record<string, never>);
   const [, startTransitionLocal] = useTransition();
 
