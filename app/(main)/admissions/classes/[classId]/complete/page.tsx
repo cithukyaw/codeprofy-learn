@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import type {Metadata} from "next";
-import { APP_NAME } from "@/lib/constants";
+import {APP_NAME, STUDENT_PATH} from "@/lib/constants";
 import { getClassWithCourse } from "@/services/classes.service";
 import type { AdmissionClassPageProps } from "@/types/admissions";
 
@@ -49,7 +49,7 @@ export default async function AdmissionCompletePage({ params }: AdmissionClassPa
           Back to Courses
         </Link>
         <Link
-          href="/dashboard"
+          href={`/${STUDENT_PATH}dashboard`}
           className="inline-flex rounded-lg bg-white px-6 py-3 m-1 text-sm font-semibold text-slate-900 shadow-md shadow-white-500/20 transition-all duration-150 hover:bg-teal-500"
         >
           Go to Dashboard

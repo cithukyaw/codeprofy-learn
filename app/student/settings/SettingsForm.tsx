@@ -1,32 +1,56 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import type { StudentSettingsFormProps } from "@/types/students";
+import { settingsSchema, type SettingsFormValues } from "./settingsSchema";
+import { inputClass } from "@/lib/utils";
+
+function buildFormData(values: SettingsFormValues): FormData {
+  const formData = new FormData();
+  formData.set("name", values.name);
+  formData.set("phone", values.phone);
+  return formData;
+}
 
 export default function SettingsForm({ action, code, email, name, phone }: StudentSettingsFormProps) {
   const [state, formAction, pending] = useActionState(action, {});
-  const [nameValue, setNameValue] = useState(state.values?.name ?? name ?? "");
-  const [phoneValue, setPhoneValue] = useState(state.values?.phone ?? phone ?? "");
 
-  const inputClass = (hasError: boolean) =>
-    `mt-2 w-full rounded-lg border bg-slate-950 px-3 py-2 text-sm text-white outline-none transition-colors ${
-      hasError
-        ? "border-red-400 bg-red-50 focus:border-red-500"
-        : "border-white/10 focus:border-amber-300"
-    }`;
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<SettingsFormValues>({
+    resolver: zodResolver(settingsSchema),
+    defaultValues: {
+      name: name ?? "",
+      phone: phone ?? "",
+    },
+  });
+
+  useEffect(() => {
+    if (!state.errors) return;
+
+    for (const [field, messages] of Object.entries(state.errors)) {
+      if (messages[0]) {
+        setError(field as keyof SettingsFormValues, {
+          type: "server",
+          message: messages[0],
+        });
+      }
+    }
+  }, [state.errors, setError]);
+
+  const onSubmit = handleSubmit((values) => {
+    startTransition(() => {
+      formAction(buildFormData(values));
+    });
+  });
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-
-        const formData = new FormData(e.currentTarget);
-        startTransition(() => {
-          formAction(formData);
-        });
-      }}
-      className="mt-6 space-y-5"
-    >
+    <form onSubmit={onSubmit} className="mt-6 space-y-5">
       {state.message && (
         <p className="rounded-lg border border-teal-500/30 bg-teal-500/10 px-4 py-3 text-sm font-semibold text-teal-200">
           {state.message}
@@ -51,16 +75,14 @@ export default function SettingsForm({ action, code, email, name, phone }: Stude
         </label>
         <input
           id="name"
-          name="name"
           type="text"
-          value={nameValue}
-          onChange={(e) => setNameValue(e.target.value)}
           maxLength={100}
           placeholder="Your name"
-          className={inputClass(!!state?.errors?.name)}
+          className={inputClass(!!errors.name)}
+          {...register("name")}
         />
-        {state?.errors?.name && (
-          <p className="mt-1 text-sm text-red-400">{state.errors.name[0]}</p>
+        {errors.name && (
+          <p className="mt-1 text-sm text-red-400">{errors.name.message}</p>
         )}
       </div>
 
@@ -70,16 +92,14 @@ export default function SettingsForm({ action, code, email, name, phone }: Stude
         </label>
         <input
           id="phone"
-          name="phone"
           type="text"
-          value={phoneValue}
-          onChange={(e) => setPhoneValue(e.target.value)}
           maxLength={100}
           placeholder="Your phone number"
-          className={inputClass(!!state?.errors?.phone)}
+          className={inputClass(!!errors.phone)}
+          {...register("phone")}
         />
-        {state?.errors?.phone && (
-          <p className="mt-1 text-sm text-red-400">{state.errors.phone[0]}</p>
+        {errors.phone && (
+          <p className="mt-1 text-sm text-red-400">{errors.phone.message}</p>
         )}
       </div>
 

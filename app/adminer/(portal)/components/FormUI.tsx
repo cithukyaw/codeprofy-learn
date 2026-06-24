@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import type { SubmitButtonProps } from "@/types/admin";
 import {FieldErrorProps, FormErrorBannerProps} from "@/types/common";
@@ -7,16 +8,24 @@ import {useTopLoader} from "nextjs-toploader";
 
 /* ── Submit button ────────────────────────────────────────────────────────── */
 
-export function SubmitButton({ noun, isEdit }: SubmitButtonProps) {
-  const { pending } = useFormStatus();
+export function SubmitButton({ noun, isEdit, pending: pendingProp }: SubmitButtonProps) {
+  const { pending: formPending } = useFormStatus();
+  const pending = pendingProp ?? formPending;
   const loader = useTopLoader();
+
+  useEffect(() => {
+    if (pending) {
+      loader.start();
+    } else {
+      loader.done();
+    }
+  }, [pending, loader]);
 
   return (
     <button
       type="submit"
       disabled={pending}
       className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-950 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-      onClick={() => loader.start()}
     >
       {pending && (
         <svg

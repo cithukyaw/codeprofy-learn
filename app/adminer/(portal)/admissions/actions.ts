@@ -14,7 +14,10 @@ const statuses: AdmissionStatus[] = [
 
 
 
-export async function updateAdmission(formData: FormData) {
+export async function updateAdmission(
+  _prev: unknown,
+  formData: FormData
+): Promise<{ error?: string } | null> {
   // await requireAdmin();
 
   const admissionId = Number.parseInt(String(formData.get("admissionId") ?? ""), 10);
@@ -22,7 +25,7 @@ export async function updateAdmission(formData: FormData) {
   const remarks = String(formData.get("remarks") ?? "").trim();
 
   if (!Number.isFinite(admissionId) || !statuses.includes(status as AdmissionStatus)) {
-    notFound();
+    return { error: "Invalid admission or status." };
   }
 
   await updateAdmissionService(admissionId, status as AdmissionStatus, remarks);

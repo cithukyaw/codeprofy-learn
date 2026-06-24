@@ -48,3 +48,10 @@ export const extractRepoName = (input: string): string => {
     return parts.at(-1) ?? input;
   }
 }
+
+export const inputClass = (hasError: boolean): string =>
+  `mt-2 w-full rounded-lg border bg-slate-900/60 px-4 py-3 text-slate-100 placeholder:text-slate-600 outline-none transition-colors focus:ring-1 ${
+    hasError
+      ? "border-red-500 bg-red-50 focus:border-red-500 focus:ring-red-500"
+      : "border-white/10 focus:border-teal-500/50 focus:ring-teal-500/30"
+  }`;

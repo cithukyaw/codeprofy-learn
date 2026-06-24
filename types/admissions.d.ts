@@ -23,3 +23,9 @@ export type AdmissionClassPageProps = {
 export type AdmissionDetailPageProps = {
   params: Promise<{ admissionId: string }>;
 };
+
+export type AdmissionReviewFormProps = {
+  admissionId: number;
+  defaultStatus: string;
+  defaultRemarks: string | null;
+};

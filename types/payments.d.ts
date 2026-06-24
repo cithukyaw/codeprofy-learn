@@ -23,3 +23,9 @@ export type CreatePaymentData = {
   status: PaymentStatus;
   remarks: string | null;
 };
+
+export type PaymentReviewFormProps = {
+  paymentId: number;
+  defaultStatus: string;
+  defaultAdminNotes: string | null;
+};

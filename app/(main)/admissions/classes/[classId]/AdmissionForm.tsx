@@ -1,8 +1,22 @@
 "use client";
 
-import {useActionState} from "react";
-import {submitAdmission} from "./actions";
+import { startTransition, useActionState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { submitAdmission } from "./actions";
 import type { AdmissionFormProps } from "@/types/admissions";
+import { admissionSchema, type AdmissionFormValues } from "./admissionSchema";
+import { inputClass } from "@/lib/utils";
+
+function buildFormData(values: AdmissionFormValues): FormData {
+  const formData = new FormData();
+
+  formData.set("classId", values.classId.toString());
+  formData.set("fullName", values.fullName);
+  formData.set("phone", values.phone);
+
+  return formData;
+}
 
 export default function AdmissionForm({
   classId,
@@ -11,10 +25,34 @@ export default function AdmissionForm({
 }: AdmissionFormProps) {
   const [state, formAction, pending] = useActionState(submitAdmission, null);
 
-  return (
-    <form action={formAction} className="space-y-6">
-      <input type="hidden" name="classId" value={classId} />
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<AdmissionFormValues>({
+    resolver: zodResolver(admissionSchema),
+    defaultValues: {
+      classId,
+      fullName: defaultFullName ?? "",
+      phone: "",
+    },
+  });
 
+  useEffect(() => {
+    if (state?.error) {
+      setError("root", { type: "server", message: state.error });
+    }
+  }, [state, setError]);
+
+  const onSubmit = handleSubmit((values) => {
+    startTransition(() => {
+      formAction(buildFormData(values));
+    });
+  });
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-6">
       {state?.error && (
         <p
           className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
@@ -31,7 +69,7 @@ export default function AdmissionForm({
         >
           Email
         </label>
-        <p>{defaultEmail}</p>
+        <p className="text-sm text-slate-300">{defaultEmail}</p>
       </div>
 
       <div>
@@ -43,14 +81,15 @@ export default function AdmissionForm({
         </label>
         <input
           id="fullName"
-          name="fullName"
           type="text"
-          required
           autoComplete="name"
-          defaultValue={defaultFullName ?? ""}
-          className="w-full rounded-lg border border-white/10 bg-slate-900/60 px-4 py-3 text-slate-100 placeholder:text-slate-600 outline-none transition-colors focus:border-teal-500/50 focus:ring-1 focus:ring-teal-500/30"
           placeholder="Your full name"
+          className={inputClass(!!errors.fullName)}
+          {...register("fullName")}
         />
+        {errors.fullName && (
+          <p className="mt-1 text-sm text-red-400">{errors.fullName.message}</p>
+        )}
       </div>
 
       <div>
@@ -62,14 +101,16 @@ export default function AdmissionForm({
         </label>
         <input
           id="phone"
-          name="phone"
           type="tel"
-          required
           autoComplete="tel"
-          className="w-full rounded-lg border border-white/10 bg-slate-900/60 px-4 py-3 text-slate-100 placeholder:text-slate-600 outline-none transition-colors focus:border-teal-500/50 focus:ring-1 focus:ring-teal-500/30"
           placeholder="e.g. +95 9 xxx xxx xxx"
           autoFocus
+          className={inputClass(!!errors.phone)}
+          {...register("phone")}
         />
+        {errors.phone && (
+          <p className="mt-1 text-sm text-red-400">{errors.phone.message}</p>
+        )}
       </div>
 
       <button

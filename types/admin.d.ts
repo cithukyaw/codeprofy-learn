@@ -25,4 +25,6 @@ export type SubmitButtonProps = {
   /** The model noun shown in the button label, e.g. "Class" or "Course". */
   noun: string;
   isEdit: boolean;
+  /** When set, overrides `useFormStatus` pending state (e.g. programmatic server actions). */
+  pending?: boolean;
 };
