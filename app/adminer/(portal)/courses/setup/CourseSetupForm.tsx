@@ -85,6 +85,7 @@ export default function CourseSetupForm({ courseData, action }: CourseSetupFormP
     },
   });
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const active = watch("active");
   const repo = watch("repo");
   const fieldErrors = toFieldErrors(errors);

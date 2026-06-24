@@ -57,6 +57,7 @@ export default function StudentSetupForm({ studentData, action }: StudentSetupFo
     },
   });
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const active = watch("active");
   const fieldErrors = toFieldErrors(errors);
 

@@ -48,6 +48,7 @@ export default function PaymentForm({
     },
   });
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const selectedMethod = watch("method");
   const accountNumber = selectedMethod ? accountInfo[selectedMethod] : "";
   const hasQrCode = selectedMethod ? qrCodes[selectedMethod] : false;

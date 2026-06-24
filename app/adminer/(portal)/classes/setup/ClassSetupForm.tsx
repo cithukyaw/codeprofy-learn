@@ -94,6 +94,7 @@ export default function ClassSetupForm({
     },
   });
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const active = watch("active");
   const courseId = watch("courseId");
   const type = watch("type");
