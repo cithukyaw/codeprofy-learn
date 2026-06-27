@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, isValidElement, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeSlug from 'rehype-slug';
+import MermaidDiagram from './MermaidDiagram';
 import TableOfContents from './TableOfContents';
 import type { CourseMarkdownFile } from '@/lib/course-storage';
 
@@ -316,6 +317,34 @@ export default function CoursesViewer({ files, courseId }: CoursesViewerProps) {
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeSlug, rehypeHighlight]}
+                components={{
+                  pre({ children, ...props }) {
+                    if (
+                      isValidElement<{ className?: string; children?: ReactNode }>(children) &&
+                      children.props.className?.includes('language-mermaid')
+                    ) {
+                      return <>{children}</>;
+                    }
+
+                    return <pre {...props}>{children}</pre>;
+                  },
+                  code({ className, children, ...props }) {
+                    if (className?.includes('language-mermaid')) {
+                      return (
+                        <MermaidDiagram
+                          chart={String(children).replace(/\n$/, '')}
+                          isDarkMode={isDarkMode}
+                        />
+                      );
+                    }
+
+                    return (
+                      <code className={className} {...props}>
+                        {children}
+                      </code>
+                    );
+                  },
+                }}
               >
                 {selectedFile.content}
               </ReactMarkdown>
