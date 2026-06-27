@@ -112,7 +112,7 @@ export default function TableOfContents({ content, isOpen, onToggle }: TableOfCo
 
       {/* Sidebar */}
       <div className={`
-        fixed top-0 right-0 h-full w-80 bg-[var(--background)] border-l border-gray-200 dark:border-gray-700 shadow-lg z-40
+        fixed top-0 right-0 h-full w-80 bg-[var(--background)] border-l border-gray-300 dark:border-gray-700 shadow-xl z-40
         transform transition-transform duration-300 ease-in-out
         ${isOpen ? 'translate-x-0' : 'translate-x-full'}
         md:w-80 w-72
@@ -161,7 +161,7 @@ export default function TableOfContents({ content, isOpen, onToggle }: TableOfCo
       </div>
 
       {/* Overlay for mobile */}
-      {isOpen && (
+      {isOpen && window.innerWidth < 768 && (
         <div
           className="fixed inset-0 bg-black opacity-50 z-30"
           onClick={onToggle}
