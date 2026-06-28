@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import GithubSlugger from 'github-slugger';
 
 interface TOCItem {
   id: string;
@@ -58,6 +59,7 @@ function getStickyHeaderOffset(scrollContainer: HTMLElement): number {
 
 function extractHeadings(content: string): TOCItem[] {
   const items: TOCItem[] = [];
+  const slugger = new GithubSlugger();
   let activeFence: { marker: '`' | '~'; length: number } | null = null;
 
   for (const line of content.split(/\r?\n/)) {
@@ -94,13 +96,7 @@ function extractHeadings(content: string): TOCItem[] {
       .replace(/`(.*?)`/g, '$1')
       .replace(/\[(.*?)\]\(.*?\)/g, '$1');
 
-    const id = cleanText
-      .toLowerCase()
-      .replace(/[^\w\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .trim();
+    const id = slugger.slug(cleanText);
 
     if (id && cleanText) {
       items.push({ id, text: cleanText, level });
