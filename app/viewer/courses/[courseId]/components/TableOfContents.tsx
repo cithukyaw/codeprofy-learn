@@ -14,41 +14,70 @@ interface TableOfContentsProps {
   onToggle: () => void;
 }
 
+const headingRegex = /^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$/;
+const fenceRegex = /^ {0,3}(`{3,}|~{3,})/;
+
+function extractHeadings(content: string): TOCItem[] {
+  const items: TOCItem[] = [];
+  let activeFence: { marker: '`' | '~'; length: number } | null = null;
+
+  for (const line of content.split(/\r?\n/)) {
+    const fenceMatch = line.match(fenceRegex);
+
+    if (fenceMatch) {
+      const fence = fenceMatch[1];
+      const marker = fence[0] as '`' | '~';
+
+      if (!activeFence) {
+        activeFence = { marker, length: fence.length };
+      } else if (activeFence.marker === marker && fence.length >= activeFence.length) {
+        activeFence = null;
+      }
+
+      continue;
+    }
+
+    if (activeFence) {
+      continue;
+    }
+
+    const headingMatch = line.match(headingRegex);
+    if (!headingMatch) {
+      continue;
+    }
+
+    const level = headingMatch[1].length;
+    const text = headingMatch[2].trim();
+
+    const cleanText = text
+      .replace(/\*\*(.*?)\*\*/g, '$1')
+      .replace(/\*(.*?)\*/g, '$1')
+      .replace(/`(.*?)`/g, '$1')
+      .replace(/\[(.*?)\]\(.*?\)/g, '$1');
+
+    const id = cleanText
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .trim();
+
+    if (id && cleanText) {
+      items.push({ id, text: cleanText, level });
+    }
+  }
+
+  return items;
+}
+
 export default function TableOfContents({ content, isOpen, onToggle }: TableOfContentsProps) {
   const [tocItems, setTocItems] = useState<TOCItem[]>([]);
   const [activeId, setActiveId] = useState<string>('');
 
   // Extract headers from markdown content
   useEffect(() => {
-    const headerRegex = /^(#{1,6})\s+(.+)$/gm;
-    const items: TOCItem[] = [];
-    let match;
-
-    while ((match = headerRegex.exec(content)) !== null) {
-      const level = match[1].length;
-      const text = match[2].trim();
-
-      // Remove markdown formatting from text
-      const cleanText = text
-        .replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold
-        .replace(/\*(.*?)\*/g, '$1')     // Remove italic
-        .replace(/`(.*?)`/g, '$1')       // Remove inline code
-        .replace(/\[(.*?)\]\(.*?\)/g, '$1'); // Remove links
-
-      const id = cleanText
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, '')
-        .replace(/\s+/g, '-')
-        .replace(/-+/g, '-')
-        .replace(/^-+|-+$/g, '') // Remove leading/trailing dashes
-        .trim();
-
-      if (id && cleanText) {
-        items.push({ id, text: cleanText, level });
-      }
-    }
-
-    setTocItems(items);
+    setTocItems(extractHeadings(content));
   }, [content]);
 
   // Handle scroll to section
