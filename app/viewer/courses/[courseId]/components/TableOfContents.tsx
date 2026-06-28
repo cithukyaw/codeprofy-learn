@@ -16,6 +16,45 @@ interface TableOfContentsProps {
 
 const headingRegex = /^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$/;
 const fenceRegex = /^ {0,3}(`{3,}|~{3,})/;
+const SCROLL_PADDING = 16;
+
+function getScrollContainer(element: HTMLElement): HTMLElement {
+  let parent = element.parentElement;
+
+  while (parent) {
+    const { overflowY } = window.getComputedStyle(parent);
+    const canScroll = /(auto|scroll|overlay)/.test(overflowY);
+
+    if (canScroll && parent.scrollHeight > parent.clientHeight) {
+      return parent;
+    }
+
+    parent = parent.parentElement;
+  }
+
+  return document.scrollingElement as HTMLElement;
+}
+
+function getStickyHeaderOffset(scrollContainer: HTMLElement): number {
+  const containerTop = scrollContainer === document.scrollingElement ? 0 : scrollContainer.getBoundingClientRect().top;
+
+  const stickyHeaders = Array.from(scrollContainer.querySelectorAll<HTMLElement>('*'))
+  .filter((element) => {
+    const styles = window.getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+
+    return (
+      styles.position === 'sticky' &&
+      rect.height > 0 &&
+      rect.top <= containerTop + 1 &&
+      rect.bottom > containerTop
+    );
+  });
+
+  return stickyHeaders.reduce((offset, header) => {
+    return offset + header.getBoundingClientRect().height;
+  }, SCROLL_PADDING);
+}
 
 function extractHeadings(content: string): TOCItem[] {
   const items: TOCItem[] = [];
@@ -84,7 +123,14 @@ export default function TableOfContents({ content, isOpen, onToggle }: TableOfCo
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const scrollContainer = getScrollContainer(element);
+      const containerTop = scrollContainer === document.scrollingElement ? 0 : scrollContainer.getBoundingClientRect().top;
+      const targetTop = element.getBoundingClientRect().top - containerTop + scrollContainer.scrollTop;
+
+      scrollContainer.scrollTo({
+        top: Math.max(targetTop - getStickyHeaderOffset(scrollContainer), 0),
+        behavior: 'smooth',
+      });
       setActiveId(id);
 
       // Close TOC on mobile after clicking
@@ -98,18 +144,29 @@ export default function TableOfContents({ content, isOpen, onToggle }: TableOfCo
   useEffect(() => {
     const handleScroll = () => {
       const headings = tocItems.map(item => document.getElementById(item.id)).filter(Boolean);
+      const firstHeading = headings[0];
+      const scrollContainer = firstHeading ? getScrollContainer(firstHeading) : null;
+      const containerTop = scrollContainer && scrollContainer !== document.scrollingElement
+          ? scrollContainer.getBoundingClientRect().top
+          : 0;
+      const offset = scrollContainer ? getStickyHeaderOffset(scrollContainer) : 100;
 
       for (let i = headings.length - 1; i >= 0; i--) {
         const heading = headings[i];
-        if (heading && heading.getBoundingClientRect().top <= 100) {
+        if (heading && heading.getBoundingClientRect().top - containerTop <= offset) {
           setActiveId(heading.id);
           break;
         }
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const firstHeading = tocItems[0] ? document.getElementById(tocItems[0].id) : null;
+    const scrollContainer = firstHeading ? getScrollContainer(firstHeading) : window;
+
+    scrollContainer.addEventListener('scroll', handleScroll);
+    handleScroll();
+
+    return () => scrollContainer.removeEventListener('scroll', handleScroll);
   }, [tocItems]);
 
   if (tocItems.length === 0) {
