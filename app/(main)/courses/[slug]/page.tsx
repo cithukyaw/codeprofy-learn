@@ -2,6 +2,7 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import EnrollButton from "./components/EnrollButton";
 import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
+import ClassPrice from "@/app/components/ClassPrice";
 import {getClassType} from "@/lib/utils";
 import {getWeekdays} from "@/lib/datetime.utils";
 import CalendarIcon from "@/app/components/icons/CalendarIcon";
@@ -264,7 +265,12 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                                 Price
                               </p>
                               <p className="text-slate-300 font-medium">
-                              {formatPrice(classItem.price)}
+                              <ClassPrice
+                                price={classItem.price}
+                                discountPrice={classItem.discountPrice}
+                                className="text-slate-300 font-medium"
+                                originalClassName="line-through text-slate-500"
+                              />
                               </p>
                             </div>
                           </div>

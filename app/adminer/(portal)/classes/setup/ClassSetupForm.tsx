@@ -28,6 +28,7 @@ function buildFormData(values: ClassSetupFormValues): FormData {
   formData.set("timeStart", values.timeStart ?? "");
   formData.set("timeEnd", values.timeEnd ?? "");
   formData.set("price", values.price);
+  formData.set("discount_price", values.discount_price ?? "");
   formData.set("live_link", values.live_link ?? "");
   formData.set("active", values.active.toString());
 
@@ -88,6 +89,7 @@ export default function ClassSetupForm({
       timeStart: classData?.timeStart ?? "",
       timeEnd: classData?.timeEnd ?? "",
       price: classData?.price ?? "",
+      discount_price: classData?.discount_price ?? "",
       live_link: classData?.live_link ?? "",
       active: classData?.active ?? true,
       classId: classData?.id,
@@ -303,6 +305,35 @@ export default function ClassSetupForm({
                   </span>
                 </div>
                 <FieldError errors={fieldErrors} field="price" />
+              </div>
+
+              {/* Discount Price */}
+              <div>
+                <label htmlFor="discount_price" className="text-sm font-semibold text-slate-700">
+                  Discount Price
+                </label>
+                <div className="relative mt-2">
+                  <input
+                    type="number"
+                    id="discount_price"
+                    min="0"
+                    step="1"
+                    placeholder="Optional"
+                    className={`w-full rounded-lg border py-2.5 pr-16 pl-3 text-sm text-slate-950 outline-none transition-colors focus:border-slate-950 ${
+                      errors.discount_price
+                        ? "border-red-400 bg-red-50 focus:border-red-500"
+                        : "border-slate-300 bg-white hover:border-slate-400"
+                    }`}
+                    {...register("discount_price")}
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                    MMK
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-slate-400">
+                  Optional. Must be less than the regular price. Shown with the original price struck through.
+                </p>
+                <FieldError errors={fieldErrors} field="discount_price" />
               </div>
 
               {/* Live Link */}

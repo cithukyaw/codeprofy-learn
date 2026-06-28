@@ -62,6 +62,20 @@ export const formatPrice = (price: bigint) => {
   return `${price.toLocaleString()} MMK`
 };
 
+export function hasClassDiscount(
+  price: bigint,
+  discountPrice?: bigint | null
+): discountPrice is bigint {
+  return discountPrice != null && discountPrice > BigInt(0) && discountPrice < price;
+}
+
+export function getEffectiveClassPrice(
+  price: bigint,
+  discountPrice?: bigint | null
+): bigint {
+  return hasClassDiscount(price, discountPrice) ? discountPrice : price;
+};
+
 export const formatPaymentMethod = (method: string): string => {
   const paymentMethod = PAYMENT_METHODS.find((pm) => pm.value === method);
   return paymentMethod?.label || method;

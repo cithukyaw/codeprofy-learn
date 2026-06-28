@@ -101,7 +101,7 @@ export async function getPaymentRequiredAdmissions(studentId: number) {
       registeredAt: true,
       class: {
         select: {
-          id: true, name: true, price: true,
+          id: true, name: true, price: true, discountPrice: true,
           course: { select: { title: true, slug: true } },
         },
       },
@@ -142,7 +142,7 @@ export async function getAdmissionForPayment(admissionId: number, studentId: num
       registeredAt: true,
       class: {
         select: {
-          name: true, price: true, type: true,
+          name: true, price: true, discountPrice: true, type: true,
           startDate: true, endDate: true, weekdays: true,
           timeStart: true, timeEnd: true,
           course: { select: { title: true } },
@@ -162,7 +162,7 @@ export async function getAdmissionForPaymentValidation(admissionId: number, stud
     },
     select: {
       id: true,
-      class: { select: { price: true } },
+      class: { select: { price: true, discountPrice: true } },
     },
   });
 }

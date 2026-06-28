@@ -27,6 +27,7 @@ export type ClassData = {
   timeStart: string | null;
   timeEnd: string | null;
   price: string;
+  discount_price: string;
   live_link: string | null;
   active: boolean;
 };

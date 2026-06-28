@@ -126,8 +126,9 @@ model Class {
   weekdays    Int[]     @default([])
   timeStart   DateTime? @map("time_start") @db.Time()
   timeEnd     DateTime? @map("time_end") @db.Time()
-  price       BigInt
-  live_link   String?   @db.VarChar(255)
+  price         BigInt
+  discountPrice BigInt?   @map("discount_price")
+  live_link     String?   @db.VarChar(255)
   active      Boolean   @default(true)
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime? @updatedAt @map("updated_at")

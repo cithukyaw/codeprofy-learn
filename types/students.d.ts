@@ -42,7 +42,8 @@ export type PaymentPageProps = {
 export type StudentPaymentFormProps = {
   action: (state: StudentFormState, formData: FormData) => Promise<StudentFormState>;
   admissionId: number;
-  amount: bigint;
+  price: bigint;
+  discountPrice?: bigint | null;
   paymentMethods: { value: string; label: string }[];
   accountInfo: Record<string, string>;
   qrCodes: Record<string, string>;

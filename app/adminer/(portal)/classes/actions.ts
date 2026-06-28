@@ -35,6 +35,7 @@ function parseFormData(formData: FormData) {
   const timeStart = String(formData.get("timeStart") ?? "").trim() || null;
   const timeEnd = String(formData.get("timeEnd") ?? "").trim() || null;
   const priceStr = String(formData.get("price") ?? "").trim();
+  const discountPriceStr = String(formData.get("discount_price") ?? "").trim();
   const liveLink = String(formData.get("live_link") ?? "").trim() || null;
   const active = formData.get("active") === "true";
 
@@ -51,6 +52,7 @@ function parseFormData(formData: FormData) {
     timeStart,
     timeEnd,
     priceStr,
+    discountPriceStr,
     liveLink,
     active,
   };
@@ -85,6 +87,13 @@ function validate(
   } else if (!/^\d+$/.test(data.priceStr)) {
     errors.price = ["Price must be a whole number (no decimals)."];
   }
+  if (data.discountPriceStr) {
+    if (!/^\d+$/.test(data.discountPriceStr)) {
+      errors.discount_price = ["Discount price must be a whole number (no decimals)."];
+    } else if (/^\d+$/.test(data.priceStr) && BigInt(data.discountPriceStr) >= BigInt(data.priceStr)) {
+      errors.discount_price = ["Discount price must be less than the regular price."];
+    }
+  }
   if (data.startDate && data.endDate) {
     if (new Date(data.startDate) > new Date(data.endDate)) {
       errors.endDate = ["End date must be on or after the start date."];
@@ -108,6 +117,7 @@ function buildClassPayload(data: ReturnType<typeof parseFormData>) {
     timeStart: data.timeStart ? parseTimeOnly(data.timeStart) : null,
     timeEnd: data.timeEnd ? parseTimeOnly(data.timeEnd) : null,
     price: BigInt(data.priceStr),
+    discountPrice: data.discountPriceStr ? BigInt(data.discountPriceStr) : null,
     live_link: data.liveLink,
     active: data.active,
   };

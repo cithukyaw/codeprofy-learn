@@ -2,7 +2,8 @@ import Link from "next/link";
 import {redirect} from "next/navigation";
 import type {Metadata} from "next";
 import {auth} from "@/lib/auth";
-import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
+import {formatDate, formatTimeRange} from "@/lib/formatter.utils";
+import ClassPrice from "@/app/components/ClassPrice";
 import {getOccurrenceStart} from "@/lib/datetime.utils";
 import {getWeekdays} from "@/lib/datetime.utils";
 import CalendarCard from "./CalendarCard";
@@ -123,7 +124,12 @@ export default async function DashboardPage() {
                     </p>
                     <div className="mt-3 flex flex-wrap gap-3 text-sm text-slate-300">
                       <span className="rounded-full bg-white/5 px-3 py-1">
-                        Amount: {formatPrice(admission.class.price)}
+                        Amount:{" "}
+                        <ClassPrice
+                          price={admission.class.price}
+                          discountPrice={admission.class.discountPrice}
+                          originalClassName="line-through text-slate-500"
+                        />
                       </span>
                       <span className="rounded-full bg-white/5 px-3 py-1">
                         Registered: {formatDate(admission.registeredAt)}

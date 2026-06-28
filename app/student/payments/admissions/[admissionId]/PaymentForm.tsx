@@ -4,7 +4,7 @@ import { startTransition, useActionState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { StudentPaymentFormProps } from "@/types/students";
-import { formatPrice } from "@/lib/formatter.utils";
+import ClassPrice from "@/app/components/ClassPrice";
 import { paymentSchema, type PaymentFormValues } from "./paymentSchema";
 import {inputClass} from "@/lib/utils";
 
@@ -25,7 +25,8 @@ function buildFormData(values: PaymentFormValues): FormData {
 export default function PaymentForm({
   action,
   admissionId,
-  amount,
+  price,
+  discountPrice,
   paymentMethods,
   accountInfo,
   qrCodes,
@@ -76,7 +77,13 @@ export default function PaymentForm({
     <form onSubmit={onSubmit} className="mt-6 space-y-5">
       <div>
         <div className="text-sm font-semibold text-slate-200">Amount</div>
-        <div className="mt-1 text-lg font-bold text-amber-300">{formatPrice(amount)}</div>
+        <div className="mt-1 text-lg font-bold text-amber-300">
+          <ClassPrice
+            price={price}
+            discountPrice={discountPrice}
+            originalClassName="line-through text-slate-500"
+          />
+        </div>
       </div>
 
       <div>

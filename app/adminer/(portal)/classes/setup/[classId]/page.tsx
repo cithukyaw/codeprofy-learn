@@ -70,6 +70,7 @@ export default async function ClassEditPage({ params }: ClassSetupPageProps) {
     timeStart: formatTimeForInput(cls.timeStart),
     timeEnd: formatTimeForInput(cls.timeEnd),
     price: cls.price.toString(),
+    discount_price: cls.discountPrice?.toString() ?? "",
     live_link: cls.live_link,
     active: cls.active,
   };

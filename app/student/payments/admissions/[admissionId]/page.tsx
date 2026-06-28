@@ -3,7 +3,8 @@ import {notFound, redirect} from "next/navigation";
 import type {Metadata} from "next";
 import {auth} from "@/lib/auth";
 import {APP_NAME, PAYMENT_METHODS, STUDENT_PATH} from "@/lib/constants";
-import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
+import {formatDate, formatTimeRange} from "@/lib/formatter.utils";
+import ClassPrice from "@/app/components/ClassPrice";
 import {getWeekdays} from "@/lib/datetime.utils";
 import PaymentForm from "./PaymentForm";
 import { getAdmissionForPayment } from "@/services/admissions.service";
@@ -85,7 +86,8 @@ export default async function PaymentPage({ params }: PaymentPageProps) {
             <PaymentForm
               action={submitPayment}
               admissionId={admission.id}
-              amount={admission.class.price}
+              price={admission.class.price}
+              discountPrice={admission.class.discountPrice}
               paymentMethods={availableMethods}
               accountInfo={accountInfo}
               qrCodes={qrCodes}
@@ -122,7 +124,13 @@ export default async function PaymentPage({ params }: PaymentPageProps) {
               </div>
               <div>
                 <dt className="font-semibold uppercase tracking-wide text-slate-500">Amount</dt>
-                <dd className="mt-1 text-lg font-bold text-amber-300">{formatPrice(admission.class.price)}</dd>
+                <dd className="mt-1 text-lg font-bold text-amber-300">
+                  <ClassPrice
+                    price={admission.class.price}
+                    discountPrice={admission.class.discountPrice}
+                    originalClassName="line-through text-slate-500"
+                  />
+                </dd>
               </div>
               <div>
                 <dt className="font-semibold uppercase tracking-wide text-slate-500">Registered</dt>

@@ -8,6 +8,7 @@ import type {StudentFormState} from "@/types/students";
 import {put} from "@vercel/blob";
 import { getAdmissionForPaymentValidation, clearPaymentRequest } from "@/services/admissions.service";
 import { createPayment } from "@/services/payments.service";
+import { getEffectiveClassPrice } from "@/lib/formatter.utils";
 
 function parseFormData(formData: FormData) {
   const admissionId = Number.parseInt(String(formData.get("admissionId") ?? ""), 10);
@@ -77,7 +78,7 @@ export async function submitPayment(
 
   await createPayment({
     admissionId: admission.id,
-    amount: admission.class.price,
+    amount: getEffectiveClassPrice(admission.class.price, admission.class.discountPrice),
     method,
     receipt: receiptUrl,
     status: PAYMENT_STATUS.PENDING,

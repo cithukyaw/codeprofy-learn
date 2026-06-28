@@ -9,7 +9,7 @@ export async function getClasses() {
     select: {
       id: true, code: true, name: true, type: true, live_link: true,
       startDate: true, weekdays: true, timeStart: true, timeEnd: true,
-      price: true, active: true,
+      price: true, discountPrice: true, active: true,
       course: { select: { title: true } },
       _count: { select: { admissions: true } },
     },

@@ -2,7 +2,8 @@ import Link from "next/link";
 import {notFound, redirect} from "next/navigation";
 import type {Metadata} from "next";
 import {auth} from "@/lib/auth";
-import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
+import {formatDate, formatTimeRange} from "@/lib/formatter.utils";
+import ClassPrice from "@/app/components/ClassPrice";
 import {getClassType} from "@/lib/utils";
 import {getWeekdays} from "@/lib/datetime.utils";
 import CalendarIcon from "@/app/components/icons/CalendarIcon";
@@ -161,7 +162,11 @@ export default async function ClassAdmissionPage({ params }: AdmissionClassPageP
                   Class price
                 </dt>
                 <dd className="mt-1 font-medium text-teal-400">
-                  {formatPrice(classRecord.price)}
+                  <ClassPrice
+                    price={classRecord.price}
+                    discountPrice={classRecord.discountPrice}
+                    originalClassName="line-through text-slate-500"
+                  />
                 </dd>
               </div>
             </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {formatDate, formatPrice, formatTimeRange} from "@/lib/formatter.utils";
+import {formatDate, formatTimeRange} from "@/lib/formatter.utils";
+import ClassPrice from "@/app/components/ClassPrice";
 import {getClassType} from "@/lib/utils";
 import {getWeekdays} from "@/lib/datetime.utils";
 import Title from "@/app/adminer/(portal)/components/Title";
@@ -89,7 +90,13 @@ export default async function ClassesPage() {
                       <div>{item.startDate ? formatDate(item.startDate) : "Date pending"}</div>
                       <div>{formatTimeRange(item.timeStart, item.timeEnd)} ({getWeekdays(item.weekdays)})</div>
                     </td>
-                    <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700 text-right">{formatPrice(item.price)}</td>
+                    <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700 text-right">
+                      <ClassPrice
+                        originalClassName="block line-through text-slate-400"
+                        price={item.price}
+                        discountPrice={item.discountPrice}
+                      />
+                    </td>
                     <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700 text-center">{item._count.admissions}</td>
                     <td className="whitespace-nowrap px-5 py-4 text-sm">
                       <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset ${

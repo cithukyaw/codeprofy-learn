@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { formatDate, formatPrice, formatTimeRange } from "@/lib/formatter.utils";
+import { formatDate, formatTimeRange } from "@/lib/formatter.utils";
+import ClassPrice from "@/app/components/ClassPrice";
 import { getClassType } from "@/lib/utils";
 import { requestPayment } from "../actions";
 import {ADMIN_PATH, APP_NAME} from "@/lib/constants";
@@ -131,7 +132,9 @@ export default async function AdmissionPage({ params }: AdmissionDetailPageProps
               </div>
               <div>
                 <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">Price</dt>
-                <dd className="mt-1 text-sm text-slate-700">{formatPrice(admission.class.price)}</dd>
+                <dd className="mt-1 text-sm text-slate-700">
+                  <ClassPrice price={admission.class.price} discountPrice={admission.class.discountPrice} />
+                </dd>
               </div>
               <div>
                 <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">Start date</dt>
