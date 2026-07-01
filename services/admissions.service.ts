@@ -162,7 +162,14 @@ export async function getAdmissionForPaymentValidation(admissionId: number, stud
     },
     select: {
       id: true,
-      class: { select: { price: true, discountPrice: true } },
+      code: true,
+      student: { select: { name: true, email: true, phone: true } },
+      class: {
+        select: {
+          code: true, name: true, price: true, discountPrice: true,
+          course: { select: { title: true } },
+        },
+      },
     },
   });
 }

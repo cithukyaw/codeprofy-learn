@@ -2,13 +2,15 @@
 
 import {notFound, redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
+import {headers} from "next/headers";
 import {auth} from "@/lib/auth";
-import {BLOB_ACCESS, BLOB_PAYMENT_ROOT, PAYMENT_METHODS, PAYMENT_STATUS, STUDENT_PATH} from "@/lib/constants";
+import {ADMIN_PATH, BLOB_ACCESS, BLOB_PAYMENT_ROOT, PAYMENT_METHODS, PAYMENT_STATUS, STUDENT_PATH} from "@/lib/constants";
 import type {StudentFormState} from "@/types/students";
 import {put} from "@vercel/blob";
 import { getAdmissionForPaymentValidation, clearPaymentRequest } from "@/services/admissions.service";
 import { createPayment } from "@/services/payments.service";
 import { getEffectiveClassPrice } from "@/lib/formatter.utils";
+import { sendStudentPaymentSubmittedNotification } from "@/lib/slack-notifications";
 
 function parseFormData(formData: FormData) {
   const admissionId = Number.parseInt(String(formData.get("admissionId") ?? ""), 10);
@@ -40,6 +42,19 @@ function validate(
   }
 
   return errors;
+}
+
+async function getRequestOrigin(): Promise<string | null> {
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+
+  if (!host) {
+    return null;
+  }
+
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
+
+  return `${protocol}://${host}`;
 }
 
 export async function submitPayment(
@@ -76,9 +91,11 @@ export async function submitPayment(
     receiptUrl = blob.url;
   }
 
-  await createPayment({
+  const amount = getEffectiveClassPrice(admission.class.price, admission.class.discountPrice);
+
+  const payment = await createPayment({
     admissionId: admission.id,
-    amount: getEffectiveClassPrice(admission.class.price, admission.class.discountPrice),
+    amount,
     method,
     receipt: receiptUrl,
     status: PAYMENT_STATUS.PENDING,
@@ -86,6 +103,25 @@ export async function submitPayment(
   });
 
   await clearPaymentRequest(admission.id)
+
+  const origin = await getRequestOrigin();
+  const receiptRouteUrl = receiptUrl && origin ? `${origin}/api/admin/payments/${payment.id}/receipt` : null;
+  const paymentDetailUrl = origin ? `${origin}/${ADMIN_PATH}payments/setup/${payment.id}` : null;
+
+  await sendStudentPaymentSubmittedNotification({
+    admissionCode: admission.code,
+    studentName: admission.student.name,
+    studentEmail: admission.student.email,
+    studentPhone: admission.student.phone,
+    courseTitle: admission.class.course.title,
+    className: admission.class.name,
+    classCode: admission.class.code,
+    amount,
+    method,
+    paymentDetailUrl,
+    receiptUrl: receiptRouteUrl,
+    remarks: remarks || null,
+  });
 
   revalidatePath(`/${STUDENT_PATH}dashboard`);
   revalidatePath(`/${STUDENT_PATH}payments/admissions/${admission.id}`);
