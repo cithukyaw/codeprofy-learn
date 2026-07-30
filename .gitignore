@@ -51,3 +51,5 @@ app/generated
 
 /public/qr/*
 !/public/qr/.gitkeep
+
+*.apps.googleusercontent.com.json
