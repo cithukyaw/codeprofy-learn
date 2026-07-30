@@ -34,16 +34,16 @@ export async function generateMetadata({ params }: CourseDetailPageProps): Promi
   };
 }
 
-function displayClassDate(date: Date | string) {
+function displayClassDate(date: Date | string | null, label: string = 'Start Date') {
   return (
     <div className="flex items-start gap-3">
       <CalendarIcon />
       <div>
         <p className="text-xs text-slate-500 font-semibold uppercase tracking-widest">
-          Start Date
+          {label}
         </p>
         <p className="text-slate-300">
-          {formatDate(date)}
+          {date ? formatDate(date) : 'TBD'}
         </p>
       </div>
     </div>
@@ -227,8 +227,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
                       <h3 className="text-lg font-semibold text-white mb-4">{classItem.name}</h3>
 
                       <div className="space-y-3 mb-6">
-                        {classItem.startDate && displayClassDate(classItem.startDate)}
-                        {classItem.endDate && displayClassDate(classItem.endDate)}
+                        {displayClassDate(classItem.startDate, 'Start Date')}
 
                         {classItem.timeStart && (
                           <div className="flex items-start gap-3">
