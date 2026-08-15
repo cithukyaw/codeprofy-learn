@@ -61,6 +61,16 @@ const withStudentAuth = studentAuth(async (req) => {
   return NextResponse.next();
 });
 
+const withViewerAuth = adminAuth(async (req) => {
+  // Admins may open course previews without a student session.
+  if (req.auth?.user) {
+    return NextResponse.next();
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return withStudentAuth(req, {} as any);
+});
+
 // ── Main proxy ─────────────────────────────────────────────────────────────────
 export default async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -72,6 +82,12 @@ export default async function proxy(req: NextRequest) {
   }
 
   // Everything else → student session cookie
+  // Admins may open course previews without a student session.
+  if (pathname.startsWith("/viewer/courses/")) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return withViewerAuth(req, {} as any);
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return withStudentAuth(req, {} as any);
 }
