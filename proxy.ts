@@ -75,7 +75,7 @@ const withViewerAuth = adminAuth(async (req) => {
 export default async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // All /adminer/* paths → admin session cookie
+  // All /admin/* paths → admin session cookie
   if (pathname.startsWith(`/${ADMIN_PATH}`.substring(0, ADMIN_PATH.length - 1))) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return withAdminAuth(req, {} as any);

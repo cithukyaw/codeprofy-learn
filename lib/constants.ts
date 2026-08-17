@@ -1,7 +1,7 @@
 import type {PaymentMethod, Weekday} from "@/types/common";
 
 export const APP_NAME: string = 'CodeProfy Learn';
-export const ADMIN_PATH: string = 'adminer/';
+export const ADMIN_PATH: string = (process.env.ADMIN_ROUTE_PATH || 'admin') + '/';
 export const STUDENT_PATH: string = 'student/';
 
 export const BLOB_ACCESS = (process.env.BLOB_ACCESS as "public" | "private") || "private";
