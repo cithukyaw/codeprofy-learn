@@ -4,7 +4,14 @@ import {notFound, redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
 import type {AdmissionStatus} from "@/generated/prisma/enums";
 import {ADMIN_PATH, ADMISSION_STATUS} from "@/lib/constants";
-import { updateAdmission as updateAdmissionService, requestPaymentForAdmission } from "@/services/admissions.service";
+import {
+  getAdmissionById,
+  requestPaymentForAdmission,
+  updateAdmission as updateAdmissionService
+} from "@/services/admissions.service";
+import {sendMail} from "@/lib/brevo-mailer";
+import {buildAdmissionStatusChangeMail, buildPaymentRequestMail} from "@/lib/mail-templates";
+import {getOrigin} from "@/lib/utils";
 
 const statuses: AdmissionStatus[] = [
   ADMISSION_STATUS.PENDING,
@@ -12,7 +19,41 @@ const statuses: AdmissionStatus[] = [
   ADMISSION_STATUS.CANCELLED
 ] as const;
 
+async function notifyAdmissionStatusChange(admissionId: number) {
+  try {
+    const admission = await getAdmissionById(admissionId);
+    if (!admission?.student.email) return;
 
+    const origin = await getOrigin();
+    const { subject, html } = buildAdmissionStatusChangeMail(admission, origin);
+    await sendMail({
+      to: admission.student.email,
+      toName: admission.student.name ?? undefined,
+      subject,
+      htmlContent: html,
+    });
+  } catch (error) {
+    console.error("Failed to send admission status change email.", error);
+  }
+}
+
+async function notifyPaymentRequest(admissionId: number) {
+  try {
+    const admission = await getAdmissionById(admissionId);
+    if (!admission?.student.email) return;
+
+    const origin = await getOrigin();
+    const { subject, html } = buildPaymentRequestMail(admission, origin);
+    await sendMail({
+      to: admission.student.email,
+      toName: admission.student.name ?? undefined,
+      subject,
+      htmlContent: html,
+    });
+  } catch (error) {
+    console.error("Failed to send payment request email.", error);
+  }
+}
 
 export async function updateAdmission(
   _prev: unknown,
@@ -30,6 +71,8 @@ export async function updateAdmission(
 
   await updateAdmissionService(admissionId, status as AdmissionStatus, remarks);
 
+  await notifyAdmissionStatusChange(admissionId);
+
   revalidatePath(`/${ADMIN_PATH}admissions`);
   revalidatePath(`/${ADMIN_PATH}admissions/${admissionId}`);
 
@@ -44,6 +87,8 @@ export async function requestPayment(formData: FormData) {
   }
 
   const admission = await requestPaymentForAdmission(admissionId);
+
+  await notifyPaymentRequest(admissionId);
 
   revalidatePath(`/${ADMIN_PATH}admissions`);
   revalidatePath(`/${ADMIN_PATH}admissions/${admissionId}`);
