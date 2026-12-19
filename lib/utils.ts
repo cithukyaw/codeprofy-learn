@@ -1,5 +1,4 @@
 import {CLASS_TYPE} from "@/lib/constants";
-import {headers} from "next/headers";
 
 export const generateCode = (len: number = 6): string => {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -57,14 +56,3 @@ export const inputClass = (hasError: boolean): string =>
       : "border-white/10 focus:border-teal-500/50 focus:ring-teal-500/30"
   }`;
 
-export async function getOrigin(): Promise<string | null> {
-  const requestHeaders = await headers();
-  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-
-  if (!host) {
-    return null;
-  }
-
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
-  return `${protocol}://${host}`;
-}

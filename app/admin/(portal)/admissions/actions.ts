@@ -11,7 +11,7 @@ import {
 } from "@/services/admissions.service";
 import {sendMail} from "@/lib/brevo-mailer";
 import {buildAdmissionStatusChangeMail, buildPaymentRequestMail} from "@/lib/mail-templates";
-import {getOrigin} from "@/lib/utils";
+import {getOrigin} from "@/lib/request.utils";
 
 const statuses: AdmissionStatus[] = [
   ADMISSION_STATUS.PENDING,
