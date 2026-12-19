@@ -17,8 +17,28 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.SITE_URL || "https://learn.codeprofy.com"),
   title: `${APP_NAME} - Learn. Build. Grow.`,
   description: "Explore curated courses designed to take you from fundamentals to production-ready skills in modern web development.",
+  openGraph: {
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "CodeProfy Learn - Learn. Build. Grow.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [
+      {
+        url: "/og-image.png",
+        alt: "CodeProfy Learn - Learn. Build. Grow.",
+      },
+    ],
+  },
   appleWebApp: {
     title: `${APP_NAME} - Learn. Build. Grow.`,
   }
