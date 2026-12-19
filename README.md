@@ -26,6 +26,7 @@ A modern learning management platform built with Next.js for managing courses, c
 - PostgreSQL database
 - Google OAuth credentials
 - GitHub token (for course downloader)
+- Vercel blob storage token (for course content storage)
 
 ### Setup
 
@@ -66,7 +67,7 @@ Open [http://localhost:3000](http://localhost:3000) to see the application.
 ## Environment Variables
 
 | Variable             | Description                            |
-|----------------------|----------------------------------------|
+|---------------------------------|----------------------------------------|
 | `DATABASE_URL`       | PostgreSQL connection string           |
 | `AUTH_SECRET`        | NextAuth secret key                    |
 | `AUTH_GOOGLE_ID`     | Google OAuth client ID                 |
@@ -75,6 +76,7 @@ Open [http://localhost:3000](http://localhost:3000) to see the application.
 | `GITHUB_TOKEN`       | GitHub personal access token           |
 | `REPO_OWNER`         | GitHub repository owner                |
 | `GIT_BRANCH`         | Default Git branch (default: `master`) |
+| `BLOB_READ_WRITE_TOKEN`         | Vercel blob storage token |
 
 ## Scripts
 
