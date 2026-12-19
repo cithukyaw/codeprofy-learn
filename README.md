@@ -133,6 +133,12 @@ Deploy on [Vercel](https://vercel.com/new) or any platform supporting Next.js:
 3. Build: `bun run build`
 4. Start: `bun start`
 
+## Live Deployment
+
+- **Website**: https://learn.codeprofy.com
+- **Next.js**: Vercel + Vercel Blob Storage
+- **PostgreSQL**: Supabase
+
 ---
 
 Built with [create-next-app](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
